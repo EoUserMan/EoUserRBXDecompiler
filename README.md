@@ -1,64 +1,56 @@
 # EoUser RBX Decompiler
 
-Ferramenta web para examinar arquivos de experiências Roblox que você criou ou tem autorização para analisar.
+Ferramenta web independente para examinar arquivos de lugares e modelos Roblox que você criou ou tem autorização para analisar.
 
-## Versão 0.3
+## Versão 0.4
 
 - Interface web responsiva em português.
-- Identificação de Place ID a partir de um número ou link `roblox.com/games/...`.
-- Leitura local de arquivos binários `.rbxl` com o leitor JavaScript incluído em `vendor/rbxBinaryParser.js`.
-- Leitura local de arquivos XML `.rbxlx`.
-- Exibição da hierarquia de instâncias e resumo por classe.
-- Localização de Script, LocalScript e ModuleScript.
-- Download individual das fontes Luau que realmente estão presentes no arquivo.
-- Exportação da árvore lida para JSON.
-- Para um arquivo de entrada binário `.rbxl`, o download preserva os bytes originais e usa o nome `NomeDoJogo.rbxl`. Para XML, mantém a extensão correta `.rbxlx`.
+- Validação de um Place ID apenas como identificador; o ID não baixa o projeto.
+- Leitura local de arquivos binários `.rbxl` e `.rbxm`.
+- Leitura local de arquivos XML `.rbxlx` e `.rbxmx`.
+- Inspeção da hierarquia, nomes, classes e propriedades que o leitor consegue interpretar.
+- Localização de `Script`, `LocalScript` e `ModuleScript`.
+- Download individual de cada fonte `Source` presente no arquivo.
+- Exportação de todas as fontes encontradas em um ZIP, com manifesto e cópia da árvore JSON.
+- Exportação da árvore de instâncias e propriedades para JSON.
+- Download preservado do arquivo original com o nome `NomeDoJogo.<extensão>`.
 
+A análise de projeto acontece localmente no navegador. O arquivo selecionado não é enviado para um servidor. O suporte binário usa o leitor de terceiros em `vendor/rbxBinaryParser.js`; formatos Roblox novos ou propriedades incomuns podem não ser reconhecidos.
 
-## Motor de bytecode Luau — v0.3
+## Motores de bytecode Luau
 
-- Integração do motor JTE por WebAssembly, executado localmente em um Web Worker no navegador.
-- Upload separado de arquivos de bytecode `.luauc` e `.bin`.
-- O parser também verifica, quando presentes como bytes no objeto serializado, propriedades de bytecode associadas a scripts.
-- Comparação opcional com a API LunaUX. O bytecode só é enviado ao serviço externo quando a caixa de autorização está marcada; por padrão, o processamento fica local.
-- O workflow do GitHub Pages compila o JTE no deploy e inclui as licenças MIT/Apache do projeto na pasta gerada.
+O painel de bytecode recebe **chunks brutos de bytecode** (`.luauc`, `.bin` ou `.luac`). Não é a etapa para enviar um arquivo `.rbxl`, `.rbxlx`, `.rbxm`, `.rbxmx` ou `.lua`.
 
-### Situação dos quatro motores pesquisados
-
-| Motor | Situação no site |
+| Motor | Situação |
 |---|---|
-| JTE | Integrado como WebAssembly local. |
-| LunaUX | Integração opcional por API externa, com autorização explícita antes do envio. |
-| LuauDecompiler (C++) | Não embutido: o repositório consultado não declara uma licença de redistribuição. |
-| luauDec (C++) | Não embutido: o repositório consultado não declara uma licença de redistribuição. |
+| JTE | WebAssembly local. O projeto declara suporte a Lua 5.1–5.5, LuaJIT e Luau bytecode v3–14. |
+| LuauCore | WebAssembly local, segundo motor independente. Seu parser atual reconhece versões Luau v3–8; o site executa esse comparador apenas nessa faixa. |
+| LunaUX | API externa opcional. Só recebe bytecode quando a caixa de autorização está marcada. |
+| LuauDecompiler / luauDec (C++) | Não distribuídos pelo site. Os repositórios consultados não trazem uma licença explícita compatível para redistribuição. |
 
-Os dois projetos C++ podem ser reavaliados quando houver uma licença explícita compatível ou autorização dos autores. Não copiamos nem distribuímos código/binários sem essa permissão.
+O GitHub Actions compila JTE e LuauCore para WebAssembly em cada publicação do Pages e inclui as respectivas licenças junto aos arquivos gerados. A saída dos decompiladores é código reconstruído a partir do bytecode; comentários, nomes originais e outras informações que não foram preservadas na compilação podem estar ausentes.
 
-### Limitações do bytecode
+### Diferença entre projeto e bytecode
 
-- Um arquivo `.rbxl/.rbxlx` normalmente fornece as fontes serializadas que o próprio arquivo contém. A existência de um script na hierarquia não significa que haja bytecode compilado salvo nele.
-- O motor JTE trabalha com chunks de bytecode suportados; ele não baixa experiências por Place ID e não recupera scripts que não estejam presentes no arquivo.
-- A saída da decompilação é uma reconstrução do código equivalente ao bytecode, não necessariamente a fonte original, nomes ou comentários.
-- LunaUX é um serviço externo. Quando autorizado, o bytecode selecionado sai do navegador e é enviado a `lunaux-decompiler.dev`.
-
-## Limites importantes
-
-- Colar somente um Place ID ou link público **não** dá acesso ao projeto completo, a scripts privados ou a conteúdo interno não publicado para download.
+- Um arquivo de projeto contém a hierarquia e propriedades que foram serializadas nele. Se um `Source` legível está presente, o site consegue exportá-lo; se estiver ausente ou protegido, o site não inventa nem recupera esse texto.
+- Um Place ID identifica uma experiência, mas não fornece os arquivos do projeto nem scripts privados. Para analisar seu próprio projeto, exporte-o pelo Roblox Studio usando **File > Save to File / Download a Copy** e abra o arquivo na etapa 2.
+- Bytecode é uma entrada separada. Para decompilá-lo, é necessário ter um arquivo bruto compatível; não basta renomear um projeto para `.luauc`.
 - O site não tenta contornar permissões nem extrair conteúdo privado de experiências de terceiros.
-- O leitor binário é um parser de terceiros e pode não reconhecer variantes futuras do formato Roblox.
-- O site analisa os dados que existem no arquivo fornecido. Fontes ausentes, protegidas ou não serializadas não podem ser recuperadas.
-- Esta versão não converte XML `.rbxlx` em binário `.rbxl`. Não renomeia um XML para uma extensão binária inválida.
-- A análise ocorre no navegador; os arquivos selecionados não são enviados a um servidor.
+- O site não converte o JSON exportado em um novo `.rbxl` jogável. O botão de baixar projeto preserva o arquivo original.
 
-## Biblioteca de terceiros
+## Bibliotecas de terceiros
 
-O leitor binário vem de [MrSprinkleToes/rbxBinaryParser](https://github.com/MrSprinkleToes/rbxBinaryParser), distribuído sob licença MIT. A licença original está em `vendor/LICENSE-rbxBinaryParser.txt`.
+- Leitor binário: [MrSprinkleToes/rbxBinaryParser](https://github.com/MrSprinkleToes/rbxBinaryParser), licença MIT.
+- Motor JTE: [jte/lua-decompiler](https://github.com/jte/lua-decompiler), licenças MIT/Apache-2.0.
+- Motor LuauCore: [PumbaaDev/luau-decompiler](https://github.com/PumbaaDev/luau-decompiler), licença MIT.
+
+As licenças originais são mantidas em `vendor/` no site publicado.
 
 ## Publicação
 
-O workflow em `.github/workflows/pages.yml` publica este repositório no GitHub Pages. Nas configurações do repositório, confirme que Pages está configurado para usar **GitHub Actions**.
+O workflow em `.github/workflows/pages.yml` valida o JavaScript, compila os motores WASM e publica o site no GitHub Pages. Nas configurações do repositório, mantenha Pages configurado para usar **GitHub Actions**.
 
-Endereço esperado: `https://eouserman.github.io/EoUserRBXDecompiler/`
+Endereço: https://eouserman.github.io/EoUserRBXDecompiler/
 
 ## Uso responsável
 
