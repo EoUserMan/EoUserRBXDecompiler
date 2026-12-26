@@ -2,7 +2,7 @@
 
 Ferramenta web para examinar arquivos de experiências Roblox que você criou ou tem autorização para analisar.
 
-## Versão 0.2
+## Versão 0.3
 
 - Interface web responsiva em português.
 - Identificação de Place ID a partir de um número ou link `roblox.com/games/...`.
@@ -13,6 +13,33 @@ Ferramenta web para examinar arquivos de experiências Roblox que você criou ou
 - Download individual das fontes Luau que realmente estão presentes no arquivo.
 - Exportação da árvore lida para JSON.
 - Para um arquivo de entrada binário `.rbxl`, o download preserva os bytes originais e usa o nome `NomeDoJogo.rbxl`. Para XML, mantém a extensão correta `.rbxlx`.
+
+
+## Motor de bytecode Luau — v0.3
+
+- Integração do motor JTE por WebAssembly, executado localmente em um Web Worker no navegador.
+- Upload separado de arquivos de bytecode `.luauc` e `.bin`.
+- O parser também verifica, quando presentes como bytes no objeto serializado, propriedades de bytecode associadas a scripts.
+- Comparação opcional com a API LunaUX. O bytecode só é enviado ao serviço externo quando a caixa de autorização está marcada; por padrão, o processamento fica local.
+- O workflow do GitHub Pages compila o JTE no deploy e inclui as licenças MIT/Apache do projeto na pasta gerada.
+
+### Situação dos quatro motores pesquisados
+
+| Motor | Situação no site |
+|---|---|
+| JTE | Integrado como WebAssembly local. |
+| LunaUX | Integração opcional por API externa, com autorização explícita antes do envio. |
+| LuauDecompiler (C++) | Não embutido: o repositório consultado não declara uma licença de redistribuição. |
+| luauDec (C++) | Não embutido: o repositório consultado não declara uma licença de redistribuição. |
+
+Os dois projetos C++ podem ser reavaliados quando houver uma licença explícita compatível ou autorização dos autores. Não copiamos nem distribuímos código/binários sem essa permissão.
+
+### Limitações do bytecode
+
+- Um arquivo `.rbxl/.rbxlx` normalmente fornece as fontes serializadas que o próprio arquivo contém. A existência de um script na hierarquia não significa que haja bytecode compilado salvo nele.
+- O motor JTE trabalha com chunks de bytecode suportados; ele não baixa experiências por Place ID e não recupera scripts que não estejam presentes no arquivo.
+- A saída da decompilação é uma reconstrução do código equivalente ao bytecode, não necessariamente a fonte original, nomes ou comentários.
+- LunaUX é um serviço externo. Quando autorizado, o bytecode selecionado sai do navegador e é enviado a `lunaux-decompiler.dev`.
 
 ## Limites importantes
 
