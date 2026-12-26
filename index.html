@@ -34,23 +34,23 @@ footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--li
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="mark">EU</div><span>EoUser RBX Decompiler</span></div><span class="tag">BETA · 0.3</span></header>
+<header><div class="brand"><div class="mark">EU</div><span>EoUser RBX Decompiler</span></div><span class="tag">BETA · 0.4</span></header>
 <main>
 <div class="eyebrow">Analisador de arquivos Roblox</div>
 <h1>Explore seus projetos.<br><span>Examine cada instância.</span></h1>
-<p class="lead">Leia arquivos de projetos Roblox que você criou ou tem autorização para analisar. Examine a hierarquia, extraia fontes disponíveis e processe bytecode Luau com motores integrados.</p>
+<p class="lead">Analise projetos Roblox que você criou ou tem autorização para estudar. Leia a hierarquia completa do arquivo, exporte as fontes que realmente estão nele e compare motores Luau para bytecode bruto.</p>
 
 <section class="panel">
 <h2>1. Link ou ID da experiência</h2>
-<p class="hint">Serve para identificar a experiência. Um ID público não libera os arquivos internos nem os scripts privados do jogo.</p>
+<p class="hint">O ID identifica a experiência, mas não fornece o arquivo do projeto. Para analisar o jogo completo que você criou, exporte-o pelo Roblox Studio e abra o arquivo na etapa 2.</p>
 <div class="field"><input id="gameInput" type="text" placeholder="Cole um link roblox.com/games/ID ou o ID" aria-label="Link ou ID da experiência"><button class="btn" id="checkGame">Validar ID</button></div>
 <div class="status" id="gameStatus" role="status"></div>
 </section>
 
 <section class="panel">
 <h2>2. Abrir arquivo do Roblox</h2>
-<p class="hint">Compatível com arquivos binários .rbxl e XML .rbxlx. A análise acontece localmente no navegador. Para bytecode separado, use o motor abaixo.</p>
-<div class="drop"><div style="font-size:25px">⇧</div><strong>Selecione o arquivo do seu projeto</strong><p>Escolha um .rbxl ou .rbxlx salvo no seu dispositivo.</p><input id="fileInput" type="file" accept=".rbxl,.rbxlx,application/octet-stream,application/xml,text/xml"></div>
+<p class="hint">Compatível com lugares (.rbxl/.rbxlx) e modelos (.rbxm/.rbxmx). A análise acontece localmente no navegador; hierarquia, propriedades e fontes presentes serão organizadas.</p>
+<div class="drop"><div style="font-size:25px">⇧</div><strong>Selecione o arquivo do seu projeto</strong><p>Escolha um .rbxl ou .rbxlx salvo no seu dispositivo.</p><input id="fileInput" type="file" accept=".rbxl,.rbxlx,.rbxm,.rbxmx,application/octet-stream,application/xml,text/xml"></div>
 <p class="note">O arquivo não é enviado para um servidor. Conteúdo que não esteja salvo no arquivo, inclusive fontes protegidas ou ausentes, não pode ser recuperado.</p>
 <div class="status" id="fileStatus" role="status"></div>
 </section>
@@ -58,18 +58,18 @@ footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--li
 
 <section class="panel" id="bytecodePanel">
 <h2>3. Motor de bytecode Luau</h2>
-<p class="hint">Envie um arquivo de bytecode bruto (.luauc ou .bin). O motor local JTE roda em WebAssembly no navegador. Esta etapa não recupera scripts que não estejam no arquivo.</p>
+<p class="hint">Envie um chunk de bytecode bruto (.luauc, .bin ou .luac), não um arquivo .rbxl/.rbxlx nem código-fonte .lua. Os motores locais rodam em WebAssembly; arquivos de projeto são analisados na etapa 2.</p>
 <div class="drop">
 <strong>Selecionar bytecode Luau</strong>
 <p>Formatos de bytecode Luau compatíveis são identificados automaticamente.</p>
-<input id="bytecodeInput" type="file" accept=".luauc,.bin,application/octet-stream">
+<input id="bytecodeInput" type="file" accept=".luauc,.bin,.luac,application/octet-stream">
 <div class="small-actions"><button class="btn" id="runBytecode" disabled>Decompilar bytecode</button></div>
 </div>
 <div class="engine-grid">
-<div class="engine-item"><b>JTE · WebAssembly</b><span>Motor local no navegador · ativo quando o site termina a compilação</span></div>
-<div class="engine-item"><b>LunaUX · API</b><span>Comparação opcional por serviço externo, somente com sua autorização</span></div>
-<div class="engine-item"><b>LuauDecompiler · C++</b><span>Pendente: o repositório não declara licença de redistribuição</span></div>
-<div class="engine-item"><b>luauDec · C++</b><span>Pendente: o repositório não declara licença de redistribuição</span></div>
+<div class="engine-item"><b>JTE · WebAssembly</b><span>Motor local · Lua, LuaJIT e Luau bytecode v3–14</span></div>
+<div class="engine-item"><b>LuauCore · WebAssembly</b><span>Segundo motor local independente · Luau v3–9</span></div>
+<div class="engine-item"><b>LunaUX · API</b><span>Comparação externa opcional, somente com autorização</span></div>
+<div class="engine-item"><b>Engines C++ antigos</b><span>Não incluídos: falta licença explícita compatível para redistribuição</span></div>
 </div>
 <label class="consent"><input id="allowLunaUX" type="checkbox"><span>Autorizo enviar o arquivo de bytecode selecionado para o serviço LunaUX, fora deste navegador, para comparar o resultado. Desmarcado por padrão.</span></label>
 <div class="status" id="bytecodeStatus" role="status"></div>
@@ -80,10 +80,10 @@ footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--li
 <h2>Resultado da análise</h2><p class="hint" id="fileName"></p>
 <div class="stats"><div class="stat"><b id="objectCount">0</b><span>Instâncias</span></div><div class="stat"><b id="scriptCount">0</b><span>Scripts</span></div><div class="stat"><b id="sourceCount">0</b><span>Fontes disponíveis</span></div></div>
 <div id="classStats"></div>
-<div class="actions"><button class="btn" id="downloadProject">Baixar arquivo</button><button class="btn secondary" id="downloadJson">Exportar árvore JSON</button></div>
+<div class="actions"><button class="btn" id="downloadProject">Baixar arquivo original</button><button class="btn secondary" id="downloadJson">Exportar árvore JSON</button><button class="btn secondary" id="downloadScripts" disabled>Exportar fontes em ZIP</button></div>
 <p class="note" id="exportNote"></p>
 <h2>Hierarquia de objetos</h2><p class="hint">Prévia das primeiras 1.500 instâncias; a exportação JSON inclui toda a árvore analisada.</p><div class="tree" id="tree"></div>
-<h2 style="margin-top:20px">Scripts Luau encontrados</h2><p class="hint">Cada fonte só pode ser baixada quando estiver presente e legível no arquivo original.</p><div class="script-list" id="scripts"></div>
+<h2 style="margin-top:20px">Scripts Luau encontrados</h2><p class="hint">Cada fonte só pode ser exportada quando estiver presente e legível no arquivo original. O ZIP reúne todas as fontes encontradas e uma cópia da árvore JSON.</p><div class="script-list" id="scripts"></div>
 </section>
 </main>
 <footer>EoUser · Projeto independente. Não afiliado à Roblox Corporation.</footer>
@@ -100,40 +100,50 @@ function parsePlaceId(value){
 }
 function safeName(s){return (s||'Objeto').replace(/[^a-z0-9_-]/gi,'_').slice(0,80)||'Objeto'}
 function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+const zipCrcTable=(()=>{const table=new Uint32Array(256);for(let n=0;n<256;n++){let v=n;for(let k=0;k<8;k++)v=(v&1)?(0xEDB88320^(v>>>1)):(v>>>1);table[n]=v>>>0}return table})();
+function zipCrc32(bytes){let v=0xFFFFFFFF;for(const byte of bytes)v=zipCrcTable[(v^byte)&255]^(v>>>8);return(v^0xFFFFFFFF)>>>0}
+function makeZip(entries){
+ const encoder=new TextEncoder(),localParts=[],centralParts=[];let offset=0,centralSize=0;
+ for(const entry of entries){
+  const name=encoder.encode(entry.name),data=typeof entry.data==='string'?encoder.encode(entry.data):entry.data,crc=zipCrc32(data);
+  const local=new Uint8Array(30+name.length),lv=new DataView(local.buffer);
+  lv.setUint32(0,0x04034b50,true);lv.setUint16(4,20,true);lv.setUint16(6,0x0800,true);lv.setUint16(8,0,true);lv.setUint16(10,0,true);lv.setUint16(12,0x21,true);lv.setUint32(14,crc,true);lv.setUint32(18,data.length,true);lv.setUint32(22,data.length,true);lv.setUint16(26,name.length,true);lv.setUint16(28,0,true);local.set(name,30);localParts.push(local,data);
+  const central=new Uint8Array(46+name.length),cv=new DataView(central.buffer);
+  cv.setUint32(0,0x02014b50,true);cv.setUint16(4,20,true);cv.setUint16(6,20,true);cv.setUint16(8,0x0800,true);cv.setUint16(10,0,true);cv.setUint16(12,0,true);cv.setUint16(14,0x21,true);cv.setUint32(16,crc,true);cv.setUint32(20,data.length,true);cv.setUint32(24,data.length,true);cv.setUint16(28,name.length,true);cv.setUint16(30,0,true);cv.setUint16(32,0,true);cv.setUint16(34,0,true);cv.setUint16(36,0,true);cv.setUint32(38,0,true);cv.setUint32(42,offset,true);central.set(name,46);centralParts.push(central);offset+=local.length+data.length;centralSize+=central.length;
+ }
+ const end=new Uint8Array(22),v=new DataView(end.buffer);v.setUint32(0,0x06054b50,true);v.setUint16(4,0,true);v.setUint16(6,0,true);v.setUint16(8,entries.length,true);v.setUint16(10,entries.length,true);v.setUint32(12,centralSize,true);v.setUint32(16,offset,true);v.setUint16(20,0,true);
+ return new Blob([...localParts,...centralParts,end],{type:'application/zip'});
+}
+function isRobloxBinary(bytes){
+ const sig=[60,114,111,98,108,111,120,33,137,255,13,10,26,10];
+ return bytes.length>=sig.length&&sig.every((v,i)=>bytes[i]===v);
+}
+function looksLikeRobloxXml(bytes){
+ const sample=new TextDecoder().decode(bytes.subarray(0,Math.min(bytes.length,1024))).trimStart();
+ return /<roblox\\b/i.test(sample);
+}
+function isBytecodeCandidate(bytes,name){
+ const lower=(name||'').toLowerCase();
+ if(/\\.(rbxlx?|rbxmx?)$/.test(lower)||isRobloxBinary(bytes)||looksLikeRobloxXml(bytes))return false;
+ const luauVersion=bytes[0]>=3&&bytes[0]<=14;
+ const luaMagic=bytes[0]===0x1b&&((bytes[1]===0x4c&&bytes[2]===0x75&&bytes[3]===0x61)||(bytes[1]===0x4c&&bytes[2]===0x4a));
+ return luauVersion||luaMagic;
+}
 function xmlNode(item){
  const className=item.getAttribute('class')||'Instance';
  const props=[...item.children].find(x=>x.tagName==='Properties');
- const node={ClassName:className,Name:'(sem nome)',Children:[],Properties:{}};
+ const node={ClassName:className,Name:'(sem nome)',Referent:item.getAttribute('referent')||null,Children:[],Properties:{}};
  if(props){
   for(const p of [...props.children]){
    const name=p.getAttribute('name');if(!name)continue;
    const val=p.textContent??'';
    node.Properties[name]={type:p.tagName,value:val,xml:new XMLSerializer().serializeToString(p)};
-   if(name==='Name')node.Name=val;
-   if(name==='Source')node.Source=val;
+   if(name.toLowerCase()==='name')node.Name=val;
+   if(name.toLowerCase()==='source')node.Source=val;
   }
  }
  for(const child of [...item.children])if(child.tagName==='Item')node.Children.push(xmlNode(child));
  return node;
-}
-function toBytecodeBytes(value){
- if(value instanceof Uint8Array)return value.slice();
- if(value instanceof ArrayBuffer)return new Uint8Array(value.slice(0));
- if(ArrayBuffer.isView(value))return new Uint8Array(value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength));
- if(Array.isArray(value)&&value.length&&value.every(x=>Number.isInteger(x)&&x>=0&&x<=255))return new Uint8Array(value);
- if(value&&typeof value==='object'){
-  if(value.data instanceof Uint8Array)return value.data.slice();
-  if(Array.isArray(value.data)&&value.data.every(x=>Number.isInteger(x)&&x>=0&&x<=255))return new Uint8Array(value.data);
- }
- return null;
-}
-function findScriptBytecode(n){
- const keys=['Bytecode','bytecode','ScriptBytecode','CompiledBytecode','BytecodeData','SerializedBytecode'];
- for(const key of keys){
-  const direct=toBytecodeBytes(n[key]);if(direct?.length)return direct;
-  const nested=toBytecodeBytes(n.Properties?.[key]?.value);if(nested?.length)return nested;
- }
- return null;
 }
 function collect(roots){
  const flat=[],scripts=[],classCounts={};
@@ -142,13 +152,14 @@ function collect(roots){
   const {n,depth,path}=stack.pop();flat.push({n,depth,path});
   const cls=n.ClassName||'Instance';classCounts[cls]=(classCounts[cls]||0)+1;
   if(['Script','LocalScript','ModuleScript'].includes(cls)){
-   const src=typeof n.Source==='string'?n.Source:(typeof n.Properties?.Source?.value==='string'?n.Properties.Source.value:'');
-   const bytecode=findScriptBytecode(n);
-   scripts.push({name:n.Name||cls,cls,source:src,path,bytecode});
+   const sourceEntry=Object.entries(n.Properties||{}).find(([key])=>key.toLowerCase()==='source')?.[1];
+   const src=typeof n.Source==='string'?n.Source:(typeof sourceEntry?.value==='string'?sourceEntry.value:'');
+   scripts.push({name:n.Name||cls,cls,source:src,path});
   }
   const children=Array.isArray(n.Children)?n.Children:[];
   for(let i=children.length-1;i>=0;i--){
-   const c=children[i];stack.push({n:c,depth:depth+1,path:path+'/'+(c.Name||c.ClassName||'Instance')});
+   const child=children[i];
+   stack.push({n:child,depth:depth+1,path:path+'/'+(child.Name||child.ClassName||'Instance')});
   }
  }
  return {flat,scripts,classCounts};
@@ -292,27 +303,35 @@ $('fileInput').addEventListener('change',async e=>{
     btn.addEventListener('click',()=>downloadBlob(new Blob([s.source],{type:'text/plain;charset=utf-8'}),safeName(s.name)+'-'+(i+1)+'.lua'));
     actions.append(btn);
    }
-   if(s.bytecode?.length){
-    const dec=document.createElement('button');dec.className='btn';dec.textContent='Decompilar bytecode';
-    dec.addEventListener('click',()=>runBytecodePipeline(s.bytecode,safeName(s.name)+'.luau'));
-    actions.append(dec);
-   }
-   if(!s.source.trim()&&!s.bytecode?.length){
-    const unavailable=document.createElement('span');unavailable.className='pill';unavailable.textContent='Source/bytecode indisponível';actions.append(unavailable);
+   if(!s.source.trim()){
+    const unavailable=document.createElement('span');unavailable.className='pill';unavailable.textContent='Fonte ausente no arquivo';actions.append(unavailable);
    }
    row.append(label,actions);list.append(row);
   });
-  $('downloadProject').textContent=kind==='binary'?'Baixar original como NomeDoJogo.rbxl':'Baixar original como NomeDoJogo.rbxlx';
-  $('exportNote').textContent=kind==='binary'
-   ?'O arquivo .rbxl será preservado byte a byte e baixado com o nome solicitado. Esta ação não altera nem reconstrói o projeto.'
-   :'Este é um arquivo XML. Ele será mantido como .rbxlx para não criar um .rbxl inválido. A conversão binária ainda não está implementada.';
-  $('downloadProject').onclick=()=>downloadBlob(file,kind==='binary'?'NomeDoJogo.rbxl':'NomeDoJogo.rbxlx');
-  $('downloadJson').onclick=()=>{
-   const tree=current.roots.map(n=>jsonSafe(n));
-   downloadBlob(new Blob([JSON.stringify({format:'EoUserRBXDecompiler-Tree-v1',sourceFormat:kind,sourceFile:file.name,instances:tree},null,2)],{type:'application/json;charset=utf-8'}),'NomeDoJogo-estrutura.json');
-  };
-  $('results').classList.add('show');
-  status(box,'Análise concluída. '+data.flat.length.toLocaleString('pt-BR')+' instâncias examinadas localmente; fontes ausentes ou protegidas não são recriadas.');
+   $('downloadProject').textContent='Baixar original como NomeDoJogo.'+fileExtension;
+   $('exportNote').textContent='O arquivo original será preservado byte a byte. A exportação de fontes em ZIP inclui somente scripts cujo Source está presente no arquivo; o JSON preserva a árvore e as propriedades analisadas.';
+   $('downloadProject').onclick=()=>downloadBlob(file,'NomeDoJogo.'+fileExtension);
+   const availableSources=data.scripts.filter(s=>s.source.trim().length>0);
+   $('downloadScripts').disabled=availableSources.length===0;
+   $('downloadScripts').textContent=availableSources.length?'Exportar '+availableSources.length+' fonte(s) em ZIP':'Nenhuma fonte disponível para ZIP';
+   $('downloadJson').onclick=()=>{
+    const tree=current.roots.map(n=>jsonSafe(n));
+    downloadBlob(new Blob([JSON.stringify({format:'EoUserRBXDecompiler-Tree-v2',sourceFormat:fileExtension,sourceFile:file.name,instances:tree},null,2)],{type:'application/json;charset=utf-8'}),'NomeDoJogo-estrutura.json');
+   };
+   $('downloadScripts').onclick=()=>{
+    const sources=current.scripts.filter(s=>s.source.trim().length>0),entries=[],manifest=[];
+    sources.forEach((s,i)=>{
+     const relative=s.path.split('/').map(part=>safeName(part)).join('/');
+     const path='scripts/'+relative+'-'+(i+1)+'.lua';
+     entries.push({name:path,data:s.source});
+     manifest.push({file:path,name:s.name,className:s.cls,hierarchyPath:s.path});
+    });
+    entries.push({name:'manifest.json',data:JSON.stringify({projectFile:file.name,sourceCount:sources.length,scripts:manifest},null,2)});
+    entries.push({name:'project-tree.json',data:JSON.stringify({format:'EoUserRBXDecompiler-Tree-v2',sourceFormat:fileExtension,sourceFile:file.name,instances:current.roots.map(n=>jsonSafe(n))},null,2)});
+    downloadBlob(makeZip(entries),'NomeDoJogo-fontes.zip');
+   };
+   $('results').classList.add('show');
+  status(box,'Análise concluída localmente: '+data.flat.length.toLocaleString('pt-BR')+' instâncias, '+data.scripts.length.toLocaleString('pt-BR')+' scripts e '+data.scripts.filter(s=>s.source.trim()).length.toLocaleString('pt-BR')+' fontes disponíveis. Fontes ausentes ou protegidas não são recriadas.');
  }catch(err){status(box,'Falha ao analisar o arquivo: '+(err?.message||String(err))+' Se for um arquivo Roblox recente, o formato pode não ser compatível com esta versão do leitor.')}
 });
 </script>
