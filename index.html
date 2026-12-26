@@ -30,15 +30,15 @@ input:focus{border-color:#aaa}.btn{border:1px solid #eee;background:#f3f3f3;colo
 .script-list{display:grid;gap:8px;margin-top:12px}.script{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;background:#090909;border:1px solid #292929;border-radius:10px;font-size:13px;min-width:0}.script span{overflow-wrap:anywhere;min-width:0}
 .pill{display:inline-block;border:1px solid #333;border-radius:30px;padding:3px 8px;color:#bbb;font-size:11px;margin:3px 4px 0 0}
 footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--line);padding:24px}
-@media(max-width:600px){header{height:60px}.field{flex-direction:column}.field .btn{width:100%}.panel{padding:16px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}main{margin-top:34px}.actions .btn{width:100%}.script{align-items:flex-start;flex-direction:column}.script .btn{width:100%}}
+.engine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}.engine-item{background:#090909;border:1px solid #292929;border-radius:11px;padding:12px;min-width:0}.engine-item b{display:block;font-size:13px}.engine-item span{display:block;color:#999;font-size:12px;margin-top:4px}.engine-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#090909;border:1px solid #292929;border-radius:12px;padding:14px;font:12px/1.65 ui-monospace,monospace;margin-top:12px}.consent{display:flex;gap:9px;align-items:flex-start;color:#bbb;font-size:12px;margin:13px 0}.consent input{margin-top:3px}.small-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}@media(max-width:600px){header{height:60px}.field{flex-direction:column}.field .btn{width:100%}.panel{padding:16px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}main{margin-top:34px}.actions .btn{width:100%}.script{align-items:flex-start;flex-direction:column}.script .btn{width:100%}.engine-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="mark">EU</div><span>EoUser RBX Decompiler</span></div><span class="tag">BETA · 0.2</span></header>
+<header><div class="brand"><div class="mark">EU</div><span>EoUser RBX Decompiler</span></div><span class="tag">BETA · 0.3</span></header>
 <main>
 <div class="eyebrow">Analisador de arquivos Roblox</div>
 <h1>Explore seus projetos.<br><span>Examine cada instância.</span></h1>
-<p class="lead">Leia arquivos de experiências Roblox que você criou ou tem autorização para analisar. O site examina a hierarquia, propriedades disponíveis e fontes Luau que estiverem salvas no arquivo.</p>
+<p class="lead">Leia arquivos de projetos Roblox que você criou ou tem autorização para analisar. Examine a hierarquia, extraia fontes disponíveis e processe bytecode Luau com motores integrados.</p>
 
 <section class="panel">
 <h2>1. Link ou ID da experiência</h2>
@@ -49,10 +49,31 @@ footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--li
 
 <section class="panel">
 <h2>2. Abrir arquivo do Roblox</h2>
-<p class="hint">Compatível com arquivos binários .rbxl e arquivos XML .rbxlx. A análise acontece localmente no navegador.</p>
+<p class="hint">Compatível com arquivos binários .rbxl e XML .rbxlx. A análise acontece localmente no navegador. Para bytecode separado, use o motor abaixo.</p>
 <div class="drop"><div style="font-size:25px">⇧</div><strong>Selecione o arquivo do seu projeto</strong><p>Escolha um .rbxl ou .rbxlx salvo no seu dispositivo.</p><input id="fileInput" type="file" accept=".rbxl,.rbxlx,application/octet-stream,application/xml,text/xml"></div>
 <p class="note">O arquivo não é enviado para um servidor. Conteúdo que não esteja salvo no arquivo, inclusive fontes protegidas ou ausentes, não pode ser recuperado.</p>
 <div class="status" id="fileStatus" role="status"></div>
+</section>
+
+
+<section class="panel" id="bytecodePanel">
+<h2>3. Motor de bytecode Luau</h2>
+<p class="hint">Envie um arquivo de bytecode bruto (.luauc ou .bin). O motor local JTE roda em WebAssembly no navegador. Esta etapa não recupera scripts que não estejam no arquivo.</p>
+<div class="drop">
+<strong>Selecionar bytecode Luau</strong>
+<p>Formatos de bytecode Luau compatíveis são identificados automaticamente.</p>
+<input id="bytecodeInput" type="file" accept=".luauc,.bin,application/octet-stream">
+<div class="small-actions"><button class="btn" id="runBytecode" disabled>Decompilar bytecode</button></div>
+</div>
+<div class="engine-grid">
+<div class="engine-item"><b>JTE · WebAssembly</b><span>Motor local no navegador · ativo quando o site termina a compilação</span></div>
+<div class="engine-item"><b>LunaUX · API</b><span>Comparação opcional por serviço externo, somente com sua autorização</span></div>
+<div class="engine-item"><b>LuauDecompiler · C++</b><span>Pendente: o repositório não declara licença de redistribuição</span></div>
+<div class="engine-item"><b>luauDec · C++</b><span>Pendente: o repositório não declara licença de redistribuição</span></div>
+</div>
+<label class="consent"><input id="allowLunaUX" type="checkbox"><span>Autorizo enviar o arquivo de bytecode selecionado para o serviço LunaUX, fora deste navegador, para comparar o resultado. Desmarcado por padrão.</span></label>
+<div class="status" id="bytecodeStatus" role="status"></div>
+<pre class="engine-output" id="bytecodeOutput" hidden></pre>
 </section>
 
 <section class="panel results" id="results">
@@ -70,7 +91,8 @@ footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--li
 <script type="module">
 import { decode } from "./vendor/rbxBinaryParser.js";
 const $=id=>document.getElementById(id);
-let current={file:null,kind:null,roots:[],flat:[],json:null};
+let current={file:null,kind:null,roots:[],flat:[],scripts:[],json:null};
+let selectedBytecodeFile=null;
 function status(el,msg){el.textContent=msg;el.classList.add('show')}
 function parsePlaceId(value){
  const s=value.trim();if(/^\d+$/.test(s))return s;
@@ -94,6 +116,25 @@ function xmlNode(item){
  for(const child of [...item.children])if(child.tagName==='Item')node.Children.push(xmlNode(child));
  return node;
 }
+function toBytecodeBytes(value){
+ if(value instanceof Uint8Array)return value.slice();
+ if(value instanceof ArrayBuffer)return new Uint8Array(value.slice(0));
+ if(ArrayBuffer.isView(value))return new Uint8Array(value.buffer.slice(value.byteOffset,value.byteOffset+value.byteLength));
+ if(Array.isArray(value)&&value.length&&value.every(x=>Number.isInteger(x)&&x>=0&&x<=255))return new Uint8Array(value);
+ if(value&&typeof value==='object'){
+  if(value.data instanceof Uint8Array)return value.data.slice();
+  if(Array.isArray(value.data)&&value.data.every(x=>Number.isInteger(x)&&x>=0&&x<=255))return new Uint8Array(value.data);
+ }
+ return null;
+}
+function findScriptBytecode(n){
+ const keys=['Bytecode','bytecode','ScriptBytecode','CompiledBytecode','BytecodeData','SerializedBytecode'];
+ for(const key of keys){
+  const direct=toBytecodeBytes(n[key]);if(direct?.length)return direct;
+  const nested=toBytecodeBytes(n.Properties?.[key]?.value);if(nested?.length)return nested;
+ }
+ return null;
+}
 function collect(roots){
  const flat=[],scripts=[],classCounts={};
  const stack=roots.slice().reverse().map(n=>({n,depth:0,path:n.Name||n.ClassName||'Instance'}));
@@ -102,7 +143,8 @@ function collect(roots){
   const cls=n.ClassName||'Instance';classCounts[cls]=(classCounts[cls]||0)+1;
   if(['Script','LocalScript','ModuleScript'].includes(cls)){
    const src=typeof n.Source==='string'?n.Source:(typeof n.Properties?.Source?.value==='string'?n.Properties.Source.value:'');
-   scripts.push({name:n.Name||cls,cls,source:src,path});
+   const bytecode=findScriptBytecode(n);
+   scripts.push({name:n.Name||cls,cls,source:src,path,bytecode});
   }
   const children=Array.isArray(n.Children)?n.Children:[];
   for(let i=children.length-1;i>=0;i--){
@@ -119,6 +161,98 @@ function jsonSafe(value,seen=new WeakSet()){
  if(Array.isArray(value))return value.map(v=>jsonSafe(v,seen));
  const out={};for(const [k,v] of Object.entries(value))out[k]=jsonSafe(v,seen);return out;
 }
+
+function showBytecodeStatus(message){status($('bytecodeStatus'),message)}
+let jteWorker=null,jteSequence=0;
+const jtePending=new Map();
+function failJtePending(reason){
+ for(const [id,p] of jtePending){clearTimeout(p.timer);p.reject(new Error(reason));jtePending.delete(id)}
+}
+function startJteWorker(){
+ if(jteWorker)return;
+ jteWorker=new Worker('./vendor/jte-worker.js',{type:'module'});
+ jteWorker.onmessage=({data})=>{
+  const pending=jtePending.get(data.id);if(!pending)return;
+  clearTimeout(pending.timer);jtePending.delete(data.id);
+  if(data.ok)pending.resolve(data.output);else pending.reject(new Error(data.error||'Falha no motor JTE.'));
+ };
+ jteWorker.onerror=(event)=>{
+  const message=event?.message||'O worker WebAssembly falhou ao iniciar.';
+  jteWorker?.terminate();jteWorker=null;failJtePending(message);
+ };
+}
+function runJte(bytes,mode='decompile'){
+ startJteWorker();
+ const id=++jteSequence;
+ const copy=bytes.slice().buffer;
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{
+   jtePending.delete(id);
+   jteWorker?.terminate();jteWorker=null;failJtePending('O motor JTE excedeu o limite de 60 segundos.');
+   reject(new Error('O motor JTE excedeu o limite de 60 segundos.'));
+  },60000);
+  jtePending.set(id,{resolve,reject,timer});
+  jteWorker.postMessage({id,bytes:copy,mode,flatten:false},[copy]);
+ });
+}
+function bytesToBase64(bytes){
+ let binary='';
+ for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,Math.min(i+0x8000,bytes.length)));
+ return btoa(binary);
+}
+async function runLunaUX(bytes,filename){
+ const response=await fetch('https://lunaux-decompiler.dev/api/decompile',{
+  method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({bytecode:bytesToBase64(bytes),filename,options:{}})
+ });
+ const output=await response.text();
+ if(!response.ok)throw new Error('LunaUX respondeu HTTP '+response.status+': '+output.slice(0,400));
+ return output;
+}
+async function runBytecodePipeline(bytes,filename){
+ const output=$('bytecodeOutput');output.hidden=false;output.textContent='Iniciando os motores...';
+ showBytecodeStatus('Executando o motor local JTE...');
+ const sections=[];
+ try{
+  const local=await runJte(bytes,'decompile');
+  sections.push('===== JTE · EXECUÇÃO LOCAL =====\n'+local);
+  showBytecodeStatus('JTE concluiu a decompilação local.');
+ }catch(err){
+  sections.push('===== JTE · ERRO =====\n'+(err?.message||String(err)));
+  showBytecodeStatus('JTE não conseguiu processar este arquivo. '+(err?.message||String(err)));
+ }
+ if($('allowLunaUX').checked){
+  showBytecodeStatus('JTE concluído. Enviando bytecode ao LunaUX porque a autorização foi marcada...');
+  try{
+   const remote=await runLunaUX(bytes,filename);
+   sections.push('===== LUNAUX · SERVIÇO EXTERNO =====\n'+remote);
+   showBytecodeStatus('Comparação concluída: JTE local + LunaUX externo.');
+  }catch(err){
+   sections.push('===== LUNAUX · ERRO =====\n'+(err?.message||String(err)));
+   showBytecodeStatus('JTE concluído; LunaUX não respondeu. '+(err?.message||String(err)));
+  }
+ }else{
+  sections.push('===== LUNAUX =====\nNão executado: autorização de envio externo desmarcada.');
+ }
+ sections.push('===== MOTORES C++ =====\nLuauDecompiler e luauDec não foram incluídos no site: os repositórios consultados não declaram uma licença que autorize redistribuir os seus códigos/binários. A integração depende de autorização dos autores.');
+ output.textContent=sections.join('\n\n');
+}
+$('bytecodeInput').addEventListener('change',async e=>{
+ const file=e.target.files?.[0];selectedBytecodeFile=null;
+ $('runBytecode').disabled=true;
+ if(!file){showBytecodeStatus('');return}
+ try{
+  const bytes=new Uint8Array(await file.arrayBuffer());
+  if(!bytes.length)throw new Error('Arquivo vazio.');
+  selectedBytecodeFile={name:file.name,bytes};
+  $('runBytecode').disabled=false;
+  showBytecodeStatus('Arquivo carregado localmente: '+file.name+' ('+bytes.length.toLocaleString('pt-BR')+' bytes). Nenhum dado foi enviado.');
+ }catch(err){showBytecodeStatus(err?.message||String(err))}
+});
+$('runBytecode').addEventListener('click',()=>{
+ if(selectedBytecodeFile)runBytecodePipeline(selectedBytecodeFile.bytes,selectedBytecodeFile.name);
+});
+
 $('checkGame').addEventListener('click',()=>{
  const id=parsePlaceId($('gameInput').value),box=$('gameStatus');
  if(!id){status(box,'Não consegui identificar um ID. Use um número ou um link roblox.com/games/ID.');return}
@@ -152,9 +286,21 @@ $('fileInput').addEventListener('change',async e=>{
   data.scripts.forEach((s,i)=>{
    const row=document.createElement('div');row.className='script';
    const label=document.createElement('span');label.textContent=s.cls+' · '+s.path;
-   const btn=document.createElement('button');btn.className='btn secondary';btn.textContent=s.source.trim()?'Baixar .lua':'Source indisponível';btn.disabled=!s.source.trim();
-   btn.addEventListener('click',()=>downloadBlob(new Blob([s.source],{type:'text/plain;charset=utf-8'}),safeName(s.name)+'-'+(i+1)+'.lua'));
-   row.append(label,btn);list.append(row);
+   const actions=document.createElement('div');actions.className='small-actions';
+   if(s.source.trim()){
+    const btn=document.createElement('button');btn.className='btn secondary';btn.textContent='Baixar .lua';
+    btn.addEventListener('click',()=>downloadBlob(new Blob([s.source],{type:'text/plain;charset=utf-8'}),safeName(s.name)+'-'+(i+1)+'.lua'));
+    actions.append(btn);
+   }
+   if(s.bytecode?.length){
+    const dec=document.createElement('button');dec.className='btn';dec.textContent='Decompilar bytecode';
+    dec.addEventListener('click',()=>runBytecodePipeline(s.bytecode,safeName(s.name)+'.luau'));
+    actions.append(dec);
+   }
+   if(!s.source.trim()&&!s.bytecode?.length){
+    const unavailable=document.createElement('span');unavailable.className='pill';unavailable.textContent='Source/bytecode indisponível';actions.append(unavailable);
+   }
+   row.append(label,actions);list.append(row);
   });
   $('downloadProject').textContent=kind==='binary'?'Baixar original como NomeDoJogo.rbxl':'Baixar original como NomeDoJogo.rbxlx';
   $('exportNote').textContent=kind==='binary'
