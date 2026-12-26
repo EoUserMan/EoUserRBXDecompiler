@@ -80,7 +80,7 @@ footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--li
 <h2>Resultado da análise</h2><p class="hint" id="fileName"></p>
 <div class="stats"><div class="stat"><b id="objectCount">0</b><span>Instâncias</span></div><div class="stat"><b id="scriptCount">0</b><span>Scripts</span></div><div class="stat"><b id="sourceCount">0</b><span>Fontes disponíveis</span></div></div>
 <div id="classStats"></div>
-<div class="actions"><button class="btn" id="downloadProject">Baixar arquivo original</button><button class="btn secondary" id="downloadJson">Exportar árvore JSON</button><button class="btn secondary" id="downloadScripts" disabled>Exportar fontes em ZIP</button></div>
+<div class="actions"><button class="btn" id="rebuildProject">Reconstruir jogo .rbxl</button><button class="btn secondary" id="downloadProject">Baixar arquivo original</button><button class="btn secondary" id="downloadJson">Exportar árvore JSON</button><button class="btn secondary" id="downloadScripts" disabled>Exportar fontes em ZIP</button></div>
 <p class="note" id="exportNote"></p>
 <h2>Hierarquia de objetos</h2><p class="hint">Prévia das primeiras 1.500 instâncias; a exportação JSON inclui toda a árvore analisada.</p><div class="tree" id="tree"></div>
 <h2 style="margin-top:20px">Scripts Luau encontrados</h2><p class="hint">Cada fonte só pode ser exportada quando estiver presente e legível no arquivo original. O ZIP reúne todas as fontes encontradas e uma cópia da árvore JSON.</p><div class="script-list" id="scripts"></div>
@@ -89,7 +89,7 @@ footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--li
 <footer>EoUser · Projeto independente. Não afiliado à Roblox Corporation.</footer>
 
 <script type="module">
-import { decode } from "./vendor/rbxBinaryParser.js";
+// Roblox project files are parsed by the local rbx-dom WebAssembly engine.
 const $=id=>document.getElementById(id);
 let current={file:null,kind:null,roots:[],flat:[],scripts:[],json:null};
 let selectedBytecodeFile=null;
@@ -128,22 +128,6 @@ function isBytecodeCandidate(bytes,name){
  const luauVersion=bytes[0]>=3&&bytes[0]<=14;
  const luaMagic=bytes[0]===0x1b&&((bytes[1]===0x4c&&bytes[2]===0x75&&bytes[3]===0x61)||(bytes[1]===0x4c&&bytes[2]===0x4a));
  return luauVersion||luaMagic;
-}
-function xmlNode(item){
- const className=item.getAttribute('class')||'Instance';
- const props=[...item.children].find(x=>x.tagName==='Properties');
- const node={ClassName:className,Name:'(sem nome)',Referent:item.getAttribute('referent')||null,Children:[],Properties:{}};
- if(props){
-  for(const p of [...props.children]){
-   const name=p.getAttribute('name');if(!name)continue;
-   const val=p.textContent??'';
-   node.Properties[name]={type:p.tagName,value:val,xml:new XMLSerializer().serializeToString(p)};
-   if(name.toLowerCase()==='name')node.Name=val;
-   if(name.toLowerCase()==='source')node.Source=val;
-  }
- }
- for(const child of [...item.children])if(child.tagName==='Item')node.Children.push(xmlNode(child));
- return node;
 }
 function collect(roots){
  const flat=[],scripts=[],classCounts={};
@@ -217,7 +201,7 @@ function runJte(bytes,mode='decompile'){
   jteWorker.postMessage({id,bytes:copy,mode,flatten:false},[copy]);
  });
 }
-function runPumbaa(bytes,mode='decompile'){
+function runPumbaa(bytes,mode='decompile',format='binary'){
  startPumbaaWorker();const id=++pumbaaSequence,copy=bytes.slice().buffer;
  return new Promise((resolve,reject)=>{
   const timer=setTimeout(()=>{
@@ -226,7 +210,7 @@ function runPumbaa(bytes,mode='decompile'){
    reject(new Error('O LuauCore excedeu 60 segundos.'));
   },60000);
   pumbaaPending.set(id,{resolve,reject,timer});
-  pumbaaWorker.postMessage({id,bytes:copy,mode},[copy]);
+  pumbaaWorker.postMessage({id,bytes:copy,mode,format},[copy]);
  });
 }
 function bytesToBase64(bytes){
@@ -296,18 +280,16 @@ $('fileInput').addEventListener('change',async e=>{
  const box=$('fileStatus');box.classList.remove('show');$('results').classList.remove('show');
  try{
   const lower=file.name.toLowerCase(),buffer=await file.arrayBuffer(),bytes=new Uint8Array(buffer);
-  let roots=[],kind,fileExtension;
-  if(isRobloxBinary(bytes)){
-   kind='binary';fileExtension=lower.endsWith('.rbxm')?'rbxm':'rbxl';roots=decode(buffer);
-  }else if(looksLikeRobloxXml(bytes)){
-   kind='xml';fileExtension=lower.endsWith('.rbxmx')?'rbxmx':'rbxlx';
-   const raw=new TextDecoder().decode(bytes),doc=new DOMParser().parseFromString(raw,'application/xml');
-   if(doc.querySelector('parsererror')||doc.documentElement?.tagName.toLowerCase()!=='roblox')throw new Error('XML Roblox inválido ou não reconhecido.');
-   const version=doc.documentElement.getAttribute('version');
-   if(version&&version!=='4')throw new Error('Versão XML Roblox não suportada: '+version+'.');
-   roots=[...doc.documentElement.children].filter(x=>x.tagName==='Item').map(xmlNode);
-  }else throw new Error('Assinatura não reconhecida. Selecione um .rbxl/.rbxlx ou .rbxm/.rbxmx exportado pelo Roblox Studio.');
-  if(!Array.isArray(roots)||roots.length===0)throw new Error('O leitor não encontrou instâncias raiz. O arquivo pode estar vazio ou usar uma variante não suportada.');
+  if(file.size>80*1024*1024)status(box,'Arquivo grande ('+(file.size/1024/1024).toFixed(1)+' MB). A análise será local e pode consumir bastante memória do aparelho.');
+  const kind=looksLikeRobloxXml(bytes)?'xml':'binary';
+  if(kind==='binary'&&!isRobloxBinary(bytes))throw new Error('A assinatura não é de um arquivo Roblox binário reconhecido.');
+  const isModel=lower.endsWith('.rbxm')||lower.endsWith('.rbxmx');
+  const fileExtension=kind==='xml'?(isModel?'rbxmx':'rbxlx'):(isModel?'rbxm':'rbxl');
+  status(box,'Lendo o DOM completo do arquivo localmente...');
+  const reportText=await runPumbaa(bytes,'inspect-project',kind);
+  const report=JSON.parse(reportText);
+  if(!report.root||!Array.isArray(report.root.Children))throw new Error('O leitor Roblox não retornou uma hierarquia válida.');
+  const roots=[report.root];
   const data=collect(roots);
   current={file,kind,fileExtension,roots,flat:data.flat,scripts:data.scripts,json:null};
   $('fileName').textContent=file.name;
@@ -334,12 +316,27 @@ $('fileInput').addEventListener('change',async e=>{
    }
    row.append(label,actions);list.append(row);
   });
-      $('downloadProject').textContent='Baixar original como NomeDoJogo.'+fileExtension;
-   $('exportNote').textContent='O arquivo original será preservado byte a byte. A exportação ZIP reúne somente fontes que estão presentes no arquivo, além da árvore JSON analisada.';
+      const rebuiltExtension=isModel?'rbxm':'rbxl';
+   $('rebuildProject').textContent=isModel?'Reconstruir modelo .rbxm':'Reconstruir jogo .rbxl';
+   $('rebuildProject').disabled=false;
+   $('rebuildProject').onclick=async()=>{
+    const button=$('rebuildProject'),label=button.textContent;
+    button.disabled=true;button.textContent='Reconstruindo projeto...';
+    try{
+     const originalBytes=new Uint8Array(await file.arrayBuffer());
+     const rebuilt=await runPumbaa(originalBytes,'export-project',kind);
+     if(!(rebuilt instanceof Uint8Array)||!rebuilt.length)throw new Error('O serializador não gerou um arquivo binário válido.');
+     downloadBlob(new Blob([rebuilt],{type:'application/octet-stream'}),'NomeDoJogo.'+rebuiltExtension);
+     status(box,'Projeto reconstruído em '+rebuiltExtension.toUpperCase()+' ('+rebuilt.length.toLocaleString('pt-BR')+' bytes). Ele foi regravado a partir das instâncias e propriedades que o leitor conseguiu interpretar.');
+    }catch(err){
+     status(box,'Falha ao reconstruir projeto: '+(err?.message||String(err)));
+    }finally{
+     button.disabled=false;button.textContent=label;
+    }
+   };
+   $('downloadProject').textContent='Baixar original como NomeDoJogo.'+fileExtension;
+   $('exportNote').textContent='“Reconstruir jogo” cria um novo arquivo binário a partir do DOM tipado. “Baixar original” preserva os bytes recebidos. O ZIP reúne apenas fontes Source presentes no arquivo.';
    $('downloadProject').onclick=()=>downloadBlob(file,'NomeDoJogo.'+fileExtension);
-   const availableSources=data.scripts.filter(s=>s.source.trim().length>0);
-   $('downloadScripts').disabled=availableSources.length===0;
-   $('downloadScripts').textContent=availableSources.length?'Exportar '+availableSources.length+' fonte(s) em ZIP':'Nenhuma fonte disponível para ZIP';
    $('downloadJson').onclick=()=>{
     const tree=current.roots.map(n=>jsonSafe(n));
     downloadBlob(new Blob([JSON.stringify({format:'EoUserRBXDecompiler-Tree-v2',sourceFormat:fileExtension,sourceFile:file.name,instances:tree},null,2)],{type:'application/json;charset=utf-8'}),'NomeDoJogo-estrutura.json');
