@@ -25,6 +25,11 @@ jobs:
           repository: jte/lua-decompiler
           ref: ast
           path: .build/jte
+      - name: Checkout LuauCore WebAssembly engine
+        uses: actions/checkout@v4
+        with:
+          repository: PumbaaDev/luau-decompiler
+          path: .build/pumbaa
       - name: Install Rust WebAssembly target
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -39,6 +44,10 @@ jobs:
           wasm-pack build web --target web --release --out-dir "$GITHUB_WORKSPACE/vendor/jte"
           cp LICENSE-MIT "$GITHUB_WORKSPACE/vendor/jte/LICENSE-MIT"
           cp LICENSE-APACHE "$GITHUB_WORKSPACE/vendor/jte/LICENSE-APACHE"
+      - name: Build LuauCore bytecode engine
+        run: |
+          wasm-pack build engines/pumbaa-web --target web --release --out-dir "$GITHUB_WORKSPACE/vendor/pumbaa"
+          cp .build/pumbaa/LICENSE "$GITHUB_WORKSPACE/vendor/pumbaa/LICENSE-MIT"
       - name: Remove build-only engine source
         run: rm -rf .build
       - name: Configure Pages
