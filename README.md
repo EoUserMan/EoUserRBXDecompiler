@@ -1,16 +1,32 @@
-# GitHub Pages
+# EoUser RBX Decompiler
 
-<img src="https://octodex.github.com/images/Professortocat_v2.png" align="right" height="200px" />
+Ferramenta web para analisar arquivos de experiências Roblox que você criou ou tem autorização para examinar.
 
-Hey EoUserMan!
+## Estado atual — versão 0.1
 
-Mona here. I'm done preparing your exercise. Hope you enjoy! 💚
+- Interface web em português, responsiva e com tema escuro.
+- Identificação de Place ID a partir de um número ou link `roblox.com/games/...`.
+- Leitura local de arquivos `.rbxlx` (XML).
+- Prévia da hierarquia de instâncias.
+- Identificação de Script, LocalScript e ModuleScript.
+- Download individual de fontes Luau que estejam presentes no arquivo.
 
-Remember, it's self-paced so feel free to take a break! ☕️
+## Limitações importantes
 
-[![](https://img.shields.io/badge/Go%20to%20Exercise-%E2%86%92-1f883d?style=for-the-badge&logo=github&labelColor=197935)](https://github.com/EoUserMan/EoUserRBXDecompiler/issues/1)
+- Um Place ID ou link público não fornece acesso aos scripts internos de uma experiência.
+- Esta versão não extrai nem contorna proteções de jogos publicados.
+- Arquivos binários `.rbxl` ainda não são suportados pelo leitor inicial.
+- A análise acontece no navegador; os arquivos selecionados não são enviados a um servidor.
+- Conteúdo ausente, protegido ou não incluído no arquivo original não pode ser reconstruído.
 
----
+## Publicação
 
-&copy; 2025 GitHub &bull; [Code of Conduct](https://www.contributor-covenant.org/version/2/1/code_of_conduct/code_of_conduct.md) &bull; [MIT License](https://gh.io/mit)
+O workflow em `.github/workflows/pages.yml` publica o conteúdo deste repositório no GitHub Pages. Nas configurações do repositório, confirme que Pages está configurado para usar **GitHub Actions**.
 
+Quando a publicação terminar, o endereço esperado será:
+
+`https://eouserman.github.io/EoUserRBXDecompiler/`
+
+## Uso responsável
+
+Use a ferramenta somente em experiências próprias ou em projetos para os quais você tenha autorização de análise. Roblox é uma marca de seus respectivos proprietários; este projeto é independente.
