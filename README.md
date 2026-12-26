@@ -1,31 +1,37 @@
 # EoUser RBX Decompiler
 
-Ferramenta web para analisar arquivos de experiências Roblox que você criou ou tem autorização para examinar.
+Ferramenta web para examinar arquivos de experiências Roblox que você criou ou tem autorização para analisar.
 
-## Estado atual — versão 0.1
+## Versão 0.2
 
-- Interface web em português, responsiva e com tema escuro.
+- Interface web responsiva em português.
 - Identificação de Place ID a partir de um número ou link `roblox.com/games/...`.
-- Leitura local de arquivos `.rbxlx` (XML).
-- Prévia da hierarquia de instâncias.
-- Identificação de Script, LocalScript e ModuleScript.
-- Download individual de fontes Luau que estejam presentes no arquivo.
+- Leitura local de arquivos binários `.rbxl` com o leitor JavaScript incluído em `vendor/rbxBinaryParser.js`.
+- Leitura local de arquivos XML `.rbxlx`.
+- Exibição da hierarquia de instâncias e resumo por classe.
+- Localização de Script, LocalScript e ModuleScript.
+- Download individual das fontes Luau que realmente estão presentes no arquivo.
+- Exportação da árvore lida para JSON.
+- Para um arquivo de entrada binário `.rbxl`, o download preserva os bytes originais e usa o nome `NomeDoJogo.rbxl`. Para XML, mantém a extensão correta `.rbxlx`.
 
-## Limitações importantes
+## Limites importantes
 
-- Um Place ID ou link público não fornece acesso aos scripts internos de uma experiência.
-- Esta versão não extrai nem contorna proteções de jogos publicados.
-- Arquivos binários `.rbxl` ainda não são suportados pelo leitor inicial.
-- A análise acontece no navegador; os arquivos selecionados não são enviados a um servidor.
-- Conteúdo ausente, protegido ou não incluído no arquivo original não pode ser reconstruído.
+- Colar somente um Place ID ou link público **não** dá acesso ao projeto completo, a scripts privados ou a conteúdo interno não publicado para download.
+- O site não tenta contornar permissões nem extrair conteúdo privado de experiências de terceiros.
+- O leitor binário é um parser de terceiros e pode não reconhecer variantes futuras do formato Roblox.
+- O site analisa os dados que existem no arquivo fornecido. Fontes ausentes, protegidas ou não serializadas não podem ser recuperadas.
+- Esta versão não converte XML `.rbxlx` em binário `.rbxl`. Não renomeia um XML para uma extensão binária inválida.
+- A análise ocorre no navegador; os arquivos selecionados não são enviados a um servidor.
+
+## Biblioteca de terceiros
+
+O leitor binário vem de [MrSprinkleToes/rbxBinaryParser](https://github.com/MrSprinkleToes/rbxBinaryParser), distribuído sob licença MIT. A licença original está em `vendor/LICENSE-rbxBinaryParser.txt`.
 
 ## Publicação
 
-O workflow em `.github/workflows/pages.yml` publica o conteúdo deste repositório no GitHub Pages. Nas configurações do repositório, confirme que Pages está configurado para usar **GitHub Actions**.
+O workflow em `.github/workflows/pages.yml` publica este repositório no GitHub Pages. Nas configurações do repositório, confirme que Pages está configurado para usar **GitHub Actions**.
 
-Quando a publicação terminar, o endereço esperado será:
-
-`https://eouserman.github.io/EoUserRBXDecompiler/`
+Endereço esperado: `https://eouserman.github.io/EoUserRBXDecompiler/`
 
 ## Uso responsável
 
