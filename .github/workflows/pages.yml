@@ -50,6 +50,7 @@ jobs:
           Path("/tmp/eouser-site.mjs").write_text("".join(parser.parts), encoding="utf-8")
           PY
           node --check /tmp/eouser-site.mjs
+          node --check vendor/pumbaa-worker.js
       - name: Checkout JTE WebAssembly engine
         uses: actions/checkout@v4
         with:
@@ -86,7 +87,7 @@ jobs:
           cp .build/pumbaa/LICENSE "$GITHUB_WORKSPACE/vendor/pumbaa/LICENSE-MIT"
           cp .build/rojo/LICENSE.txt "$GITHUB_WORKSPACE/vendor/pumbaa/LICENSE-RBX-DOM-MIT"
       - name: Remove build-only engine source
-        run: rm -rf .build
+        run: rm -rf .build engines/pumbaa-web/target
       - name: Configure Pages
         uses: actions/configure-pages@v5
         with:
