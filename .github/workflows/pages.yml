@@ -19,6 +19,37 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+      - name: Validate browser JavaScript syntax
+        run: |
+          python3 - <<'PY'
+          from html.parser import HTMLParser
+          from pathlib import Path
+
+          class ModuleScriptExtractor(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.inside = False
+                  self.parts = []
+
+              def handle_starttag(self, tag, attrs):
+                  if tag == "script" and dict(attrs).get("type") == "module":
+                      self.inside = True
+
+              def handle_endtag(self, tag):
+                  if tag == "script":
+                      self.inside = False
+
+              def handle_data(self, data):
+                  if self.inside:
+                      self.parts.append(data)
+
+          parser = ModuleScriptExtractor()
+          parser.feed(Path("index.html").read_text(encoding="utf-8"))
+          if not parser.parts:
+              raise SystemExit("No inline module script was found in index.html")
+          Path("/tmp/eouser-site.mjs").write_text("".join(parser.parts), encoding="utf-8")
+          PY
+          node --check /tmp/eouser-site.mjs
       - name: Checkout JTE WebAssembly engine
         uses: actions/checkout@v4
         with:
