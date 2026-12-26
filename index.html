@@ -29,8 +29,8 @@ input:focus{border-color:#aaa}.btn{border:1px solid #eee;background:#f3f3f3;colo
 .tree{max-height:420px;overflow:auto;background:#090909;border:1px solid #292929;border-radius:12px;padding:12px;font:12px/1.75 ui-monospace,monospace;white-space:pre;min-width:0}
 .script-list{display:grid;gap:8px;margin-top:12px}.script{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;background:#090909;border:1px solid #292929;border-radius:10px;font-size:13px;min-width:0}.script span{overflow-wrap:anywhere;min-width:0}
 .pill{display:inline-block;border:1px solid #333;border-radius:30px;padding:3px 8px;color:#bbb;font-size:11px;margin:3px 4px 0 0}
-footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--line);padding:24px}
-.engine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}.engine-item{background:#090909;border:1px solid #292929;border-radius:11px;padding:12px;min-width:0}.engine-item b{display:block;font-size:13px}.engine-item span{display:block;color:#999;font-size:12px;margin-top:4px}.engine-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#090909;border:1px solid #292929;border-radius:12px;padding:14px;font:12px/1.65 ui-monospace,monospace;margin-top:12px}.consent{display:flex;gap:9px;align-items:flex-start;color:#bbb;font-size:12px;margin:13px 0}.consent input{margin-top:3px}.small-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}@media(max-width:600px){header{height:60px}.field{flex-direction:column}.field .btn{width:100%}.panel{padding:16px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}main{margin-top:34px}.actions .btn{width:100%}.script{align-items:flex-start;flex-direction:column}.script .btn{width:100%}.engine-grid{grid-template-columns:1fr}}
+.explorer-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin:12px 0}.instance-items{max-height:420px;overflow:auto;background:#090909;border:1px solid #292929;border-radius:12px;padding:7px;display:grid;align-content:start;gap:4px}.instance-item{width:100%;text-align:left;background:#111;color:#ddd;border:1px solid transparent;border-radius:7px;padding:7px 9px;font:12px/1.4 ui-monospace,monospace;overflow-wrap:anywhere}.instance-item:focus{border-color:#777;background:#1d1d1d}.property-viewer,.script-preview{max-height:420px;min-height:180px;overflow:auto;background:#090909;border:1px solid #292929;border-radius:12px;padding:12px;font:12px/1.6 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}.search-input{width:100%;margin:8px 0 10px;background:#080808;border:1px solid #333;border-radius:10px;padding:12px;color:#fff;font:inherit}footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--line);padding:24px}
+.engine-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px 0}.engine-item{background:#090909;border:1px solid #292929;border-radius:11px;padding:12px;min-width:0}.engine-item b{display:block;font-size:13px}.engine-item span{display:block;color:#999;font-size:12px;margin-top:4px}.engine-output{white-space:pre-wrap;overflow-wrap:anywhere;max-height:520px;overflow:auto;background:#090909;border:1px solid #292929;border-radius:12px;padding:14px;font:12px/1.65 ui-monospace,monospace;margin-top:12px}.consent{display:flex;gap:9px;align-items:flex-start;color:#bbb;font-size:12px;margin:13px 0}.consent input{margin-top:3px}.small-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}@media(max-width:600px){.explorer-grid{grid-template-columns:1fr}.instance-items{max-height:260px}.property-viewer,.script-preview{max-height:300px}header{height:60px}.field{flex-direction:column}.field .btn{width:100%}.panel{padding:16px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}main{margin-top:34px}.actions .btn{width:100%}.script{align-items:flex-start;flex-direction:column}.script .btn{width:100%}.engine-grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -82,8 +82,13 @@ footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--li
 <div id="classStats"></div>
 <div class="actions"><button class="btn" id="rebuildProject">Reconstruir jogo .rbxl</button><button class="btn secondary" id="downloadProject">Baixar arquivo original</button><button class="btn secondary" id="downloadJson">Exportar árvore JSON</button><button class="btn secondary" id="downloadScripts" disabled>Exportar fontes em ZIP</button></div>
 <p class="note" id="exportNote"></p>
-<h2>Hierarquia de objetos</h2><p class="hint">Prévia das primeiras 1.500 instâncias; a exportação JSON inclui toda a árvore analisada.</p><div class="tree" id="tree"></div>
-<h2 style="margin-top:20px">Scripts Luau encontrados</h2><p class="hint">Cada fonte só pode ser exportada quando estiver presente e legível no arquivo original. O ZIP reúne todas as fontes encontradas e uma cópia da árvore JSON.</p><div class="script-list" id="scripts"></div>
+<h2>Explorador de instâncias</h2><p class="hint">Pesquise objetos pelo nome, classe ou caminho. Selecione uma instância para consultar suas propriedades.</p>
+<input class="search-input" id="instanceSearch" type="text" placeholder="Buscar objeto, classe ou caminho...">
+<div class="explorer-grid"><div class="instance-items" id="instanceList"></div><pre class="property-viewer" id="instanceDetails">Selecione uma instância para ver suas propriedades.</pre></div>
+<h2 style="margin-top:20px">Scripts Luau encontrados</h2><p class="hint">As fontes aparecem somente quando estão presentes e legíveis no arquivo. O ZIP reúne as fontes encontradas e a árvore JSON.</p>
+<input class="search-input" id="scriptSearch" type="text" placeholder="Buscar Script, LocalScript ou ModuleScript...">
+<div class="script-list" id="scripts"></div>
+<pre class="script-preview" id="scriptPreview" hidden></pre>
 </section>
 </main>
 <footer>EoUser · Projeto independente. Não afiliado à Roblox Corporation.</footer>
@@ -157,6 +162,59 @@ function jsonSafe(value,seen=new WeakSet()){
  const out={};for(const [k,v] of Object.entries(value))out[k]=jsonSafe(v,seen);return out;
 }
 
+function renderInstanceExplorer(){
+ const list=$('instanceList'),details=$('instanceDetails');
+ list.replaceChildren();
+ const query=$('instanceSearch').value.trim().toLowerCase();
+ const matches=current.flat.filter(item=>{
+  const n=item.n;
+  return !query||[n.Name,n.ClassName,item.path].some(value=>String(value||'').toLowerCase().includes(query));
+ });
+ const shown=matches.slice(0,500);
+ if(!shown.length){
+  const empty=document.createElement('p');empty.className='hint';empty.textContent='Nenhuma instância corresponde à busca.';list.append(empty);
+ }else{
+  for(const item of shown){
+   const button=document.createElement('button');button.type='button';button.className='instance-item';
+   button.style.paddingLeft=(9+Math.min(item.depth,18)*10)+'px';
+   button.textContent=(item.n.Name||'(sem nome)')+'  ['+(item.n.ClassName||'Instance')+']';
+   button.title=item.path;
+   button.addEventListener('click',()=>{
+    details.textContent=JSON.stringify(jsonSafe({
+     Name:item.n.Name,ClassName:item.n.ClassName,Referent:item.n.Referent,Properties:item.n.Properties||{}
+    }),null,2);
+   });
+   list.append(button);
+  }
+ }
+ const summary=document.createElement('p');summary.className='hint';
+ summary.textContent='Mostrando '+shown.length+' de '+matches.length+' instâncias correspondentes.';
+ list.append(summary);
+}
+function renderScriptList(){
+ const list=$('scripts'),preview=$('scriptPreview');
+ list.replaceChildren();
+ const query=$('scriptSearch').value.trim().toLowerCase();
+ const matches=current.scripts.filter(s=>!query||[s.name,s.cls,s.path].some(value=>String(value||'').toLowerCase().includes(query)));
+ if(!matches.length){
+  const msg=document.createElement('p');msg.className='hint';msg.textContent='Nenhum script corresponde à busca.';list.append(msg);return;
+ }
+ matches.forEach((s,i)=>{
+  const row=document.createElement('div');row.className='script';
+  const label=document.createElement('span');label.textContent=s.cls+' · '+s.path;
+  const actions=document.createElement('div');actions.className='small-actions';
+  if(s.source.trim()){
+   const view=document.createElement('button');view.className='btn secondary';view.textContent='Ver fonte';
+   view.addEventListener('click',()=>{preview.hidden=false;preview.textContent=s.source;});
+   const download=document.createElement('button');download.className='btn secondary';download.textContent='Baixar .lua';
+   download.addEventListener('click',()=>downloadBlob(new Blob([s.source],{type:'text/plain;charset=utf-8'}),safeName(s.name)+'-'+(i+1)+'.lua'));
+   actions.append(view,download);
+  }else{
+   const unavailable=document.createElement('span');unavailable.className='pill';unavailable.textContent='Fonte ausente no arquivo';actions.append(unavailable);
+  }
+  row.append(label,actions);list.append(row);
+ });
+}
 function showBytecodeStatus(message){status($('bytecodeStatus'),message)}
 let jteWorker=null,jteSequence=0,pumbaaWorker=null,pumbaaSequence=0;
 const jtePending=new Map(),pumbaaPending=new Map();
@@ -275,6 +333,8 @@ $('checkGame').addEventListener('click',()=>{
  if(!id){status(box,'Não consegui identificar um ID. Use um número ou um link roblox.com/games/ID.');return}
  status(box,'Place ID identificado: '+id+'. Isto valida apenas o número: o Roblox não fornece o arquivo-fonte por Place ID. Para analisar seu projeto, abra no Roblox Studio e use File > Save to File / Download a Copy; depois selecione o .rbxl/.rbxlx na etapa 2.');
 });
+$('instanceSearch').addEventListener('input',renderInstanceExplorer);
+$('scriptSearch').addEventListener('input',renderScriptList);
 $('fileInput').addEventListener('change',async e=>{
  const file=e.target.files?.[0];if(!file)return;
  const box=$('fileStatus');box.classList.remove('show');$('results').classList.remove('show');
@@ -299,24 +359,9 @@ $('fileInput').addEventListener('change',async e=>{
   const classStats=$('classStats');classStats.replaceChildren();
   const selected=Object.entries(data.classCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
   for(const [cls,count] of selected){const tag=document.createElement('span');tag.className='pill';tag.textContent=cls+': '+count.toLocaleString('pt-BR');classStats.append(tag)}
-  $('tree').textContent=data.flat.slice(0,1500).map(({n,depth})=>'  '.repeat(Math.min(depth,50))+'├─ '+(n.Name||'(sem nome)')+' ['+(n.ClassName||'Instance')+']').join('\n')+(data.flat.length>1500?'\n… use Exportar árvore JSON para obter a estrutura completa.':'');
-  const list=$('scripts');list.replaceChildren();
-  if(!data.scripts.length){const msg=document.createElement('p');msg.className='hint';msg.textContent='Nenhuma instância Script, LocalScript ou ModuleScript foi encontrada.';list.append(msg)}
-  data.scripts.forEach((s,i)=>{
-   const row=document.createElement('div');row.className='script';
-   const label=document.createElement('span');label.textContent=s.cls+' · '+s.path;
-   const actions=document.createElement('div');actions.className='small-actions';
-   if(s.source.trim()){
-    const btn=document.createElement('button');btn.className='btn secondary';btn.textContent='Baixar .lua';
-    btn.addEventListener('click',()=>downloadBlob(new Blob([s.source],{type:'text/plain;charset=utf-8'}),safeName(s.name)+'-'+(i+1)+'.lua'));
-    actions.append(btn);
-   }
-   if(!s.source.trim()){
-    const unavailable=document.createElement('span');unavailable.className='pill';unavailable.textContent='Fonte ausente no arquivo';actions.append(unavailable);
-   }
-   row.append(label,actions);list.append(row);
-  });
-      const rebuiltExtension=isModel?'rbxm':'rbxl';
+   renderInstanceExplorer();
+   renderScriptList();
+   const rebuiltExtension=isModel?'rbxm':'rbxl';
    $('rebuildProject').textContent=isModel?'Reconstruir modelo .rbxm':'Reconstruir jogo .rbxl';
    $('rebuildProject').disabled=false;
    $('rebuildProject').onclick=async()=>{
