@@ -61,6 +61,11 @@ jobs:
         with:
           repository: PumbaaDev/luau-decompiler
           path: .build/pumbaa
+      - name: Checkout Roblox DOM and file format libraries
+        uses: actions/checkout@v4
+        with:
+          repository: rojo-rbx/rbx-dom
+          path: .build/rojo
       - name: Install Rust WebAssembly target
         uses: dtolnay/rust-toolchain@stable
         with:
@@ -75,10 +80,11 @@ jobs:
           wasm-pack build web --target web --release --out-dir "$GITHUB_WORKSPACE/vendor/jte"
           cp LICENSE-MIT "$GITHUB_WORKSPACE/vendor/jte/LICENSE-MIT"
           cp LICENSE-APACHE "$GITHUB_WORKSPACE/vendor/jte/LICENSE-APACHE"
-      - name: Build LuauCore bytecode engine
+      - name: Build LuauCore and Roblox project WebAssembly engine
         run: |
           wasm-pack build engines/pumbaa-web --target web --release --out-dir "$GITHUB_WORKSPACE/vendor/pumbaa"
           cp .build/pumbaa/LICENSE "$GITHUB_WORKSPACE/vendor/pumbaa/LICENSE-MIT"
+          cp .build/rojo/LICENSE.txt "$GITHUB_WORKSPACE/vendor/pumbaa/LICENSE-RBX-DOM-MIT"
       - name: Remove build-only engine source
         run: rm -rf .build
       - name: Configure Pages
