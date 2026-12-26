@@ -1,21 +1,22 @@
 # EoUser RBX Decompiler
 
-Ferramenta web independente para examinar arquivos de lugares e modelos Roblox que você criou ou tem autorização para analisar.
+Decompilador e reconstruidor web de projetos Roblox que você criou ou tem autorização para analisar.
 
-## Versão 0.4
+## Versão 0.5
 
 - Interface web responsiva em português.
-- Validação de um Place ID apenas como identificador; o ID não baixa o projeto.
-- Leitura local de arquivos binários `.rbxl` e `.rbxm`.
-- Leitura local de arquivos XML `.rbxlx` e `.rbxmx`.
-- Inspeção da hierarquia, nomes, classes e propriedades que o leitor consegue interpretar.
-- Localização de `Script`, `LocalScript` e `ModuleScript`.
-- Download individual de cada fonte `Source` presente no arquivo.
-- Exportação de todas as fontes encontradas em um ZIP, com manifesto e cópia da árvore JSON.
-- Exportação da árvore de instâncias e propriedades para JSON.
-- Download preservado do arquivo original com o nome `NomeDoJogo.<extensão>`.
+- Place ID é validado apenas como identificador; ele não baixa o conteúdo do jogo.
+- Leitura local dos formatos binários `.rbxl` e `.rbxm`.
+- Leitura local dos formatos XML `.rbxlx` e `.rbxmx`.
+- Parser Roblox tipado baseado nas bibliotecas `rbx_binary`, `rbx_xml` e `rbx_dom_weak` do projeto Rojo.
+- Inspeção da hierarquia, nomes, classes e propriedades disponíveis no DOM serializado.
+- Localização de `Script`, `LocalScript` e `ModuleScript` e exportação das fontes `Source` presentes.
+- Exportação de fontes em ZIP, incluindo manifesto e árvore de propriedades em JSON.
+- Exportação da árvore completa para JSON.
+- Reconstrução de um novo arquivo binário `.rbxl` (lugar) ou `.rbxm` (modelo) a partir do DOM interpretado.
+- Download separado do arquivo original, preservando seus bytes.
 
-A análise de projeto acontece localmente no navegador. O arquivo selecionado não é enviado para um servidor. O suporte binário usa o leitor de terceiros em `vendor/rbxBinaryParser.js`; formatos Roblox novos ou propriedades incomuns podem não ser reconhecidos.
+A leitura e a reconstrução dos arquivos de projeto acontecem localmente no navegador via WebAssembly. O novo arquivo binário é regravado pelo serializador; não é uma cópia byte a byte. Propriedades ou tipos de dados mais novos que a base de reflexão da biblioteca podem precisar de atualização.
 
 ## Motores de bytecode Luau
 
@@ -23,32 +24,30 @@ O painel de bytecode recebe **chunks brutos de bytecode** (`.luauc`, `.bin` ou `
 
 | Motor | Situação |
 |---|---|
-| JTE | WebAssembly local. O projeto declara suporte a Lua 5.1–5.5, LuaJIT e Luau bytecode v3–14. |
-| LuauCore | WebAssembly local, segundo motor independente. Seu parser atual reconhece versões Luau v3–8; o site executa esse comparador apenas nessa faixa. |
+| JTE | WebAssembly local. Suporte declarado a Lua 5.1–5.5, LuaJIT e Luau bytecode v3–14. |
+| LuauCore | Segundo motor WebAssembly local. O comparador é executado para Luau v3–8. |
 | LunaUX | API externa opcional. Só recebe bytecode quando a caixa de autorização está marcada. |
-| LuauDecompiler / luauDec (C++) | Não distribuídos pelo site. Os repositórios consultados não trazem uma licença explícita compatível para redistribuição. |
+| LuauDecompiler / luauDec (C++) | Não distribuídos pelo site porque os repositórios consultados não tinham licença explícita compatível para redistribuição. |
 
-O GitHub Actions compila JTE e LuauCore para WebAssembly em cada publicação do Pages e inclui as respectivas licenças junto aos arquivos gerados. A saída dos decompiladores é código reconstruído a partir do bytecode; comentários, nomes originais e outras informações que não foram preservadas na compilação podem estar ausentes.
+Os dois motores locais processam o mesmo bytecode em paralelo quando as versões são compatíveis. O resultado é código reconstruído a partir do bytecode; comentários, nomes originais e outras informações que não sobreviveram à compilação podem estar ausentes.
 
-### Diferença entre projeto e bytecode
+## Diferença entre projeto e bytecode
 
-- Um arquivo de projeto contém a hierarquia e propriedades que foram serializadas nele. Se um `Source` legível está presente, o site consegue exportá-lo; se estiver ausente ou protegido, o site não inventa nem recupera esse texto.
+- Um arquivo de projeto contém a hierarquia e propriedades serializadas nele. Se uma fonte `Source` está presente e legível, o site consegue exportá-la; se está ausente ou protegida, o site não inventa nem recupera esse texto.
 - Um Place ID identifica uma experiência, mas não fornece os arquivos do projeto nem scripts privados. Para analisar seu próprio projeto, exporte-o pelo Roblox Studio usando **File > Save to File / Download a Copy** e abra o arquivo na etapa 2.
-- Bytecode é uma entrada separada. Para decompilá-lo, é necessário ter um arquivo bruto compatível; não basta renomear um projeto para `.luauc`.
+- Bytecode é uma entrada separada. Para decompilá-lo, é necessário ter um arquivo bruto compatível; renomear um projeto para `.luauc` não o transforma em bytecode.
 - O site não tenta contornar permissões nem extrair conteúdo privado de experiências de terceiros.
-- O site não converte o JSON exportado em um novo `.rbxl` jogável. O botão de baixar projeto preserva o arquivo original.
+- A reconstrução gera um novo arquivo binário do DOM e de suas propriedades interpretadas. O botão de baixar original preserva o arquivo recebido.
 
 ## Bibliotecas de terceiros
 
-- Leitor binário: [MrSprinkleToes/rbxBinaryParser](https://github.com/MrSprinkleToes/rbxBinaryParser), licença MIT.
-- Motor JTE: [jte/lua-decompiler](https://github.com/jte/lua-decompiler), licenças MIT/Apache-2.0.
-- Motor LuauCore: [PumbaaDev/luau-decompiler](https://github.com/PumbaaDev/luau-decompiler), licença MIT.
-
-As licenças originais são mantidas em `vendor/` no site publicado.
+- [Rojo rbx-dom](https://github.com/rojo-rbx/rbx-dom): `rbx_binary`, `rbx_xml`, `rbx_dom_weak` e base de reflexão; licença MIT. A cópia da licença está em `vendor/pumbaa/LICENSE-RBX-DOM-MIT` no pacote publicado.
+- [JTE Lua Decompiler](https://github.com/jte/lua-decompiler): WebAssembly; licenças MIT/Apache-2.0.
+- [PumbaaDev Luau Decompiler](https://github.com/PumbaaDev/luau-decompiler): WebAssembly; licença MIT.
 
 ## Publicação
 
-O workflow em `.github/workflows/pages.yml` valida o JavaScript, compila os motores WASM e publica o site no GitHub Pages. Nas configurações do repositório, mantenha Pages configurado para usar **GitHub Actions**.
+O workflow em `.github/workflows/pages.yml` verifica o JavaScript da página e do worker, compila os motores e o leitor de projetos para WebAssembly, remove o cache de compilação e publica o GitHub Pages.
 
 Endereço: https://eouserman.github.io/EoUserRBXDecompiler/
 
