@@ -8,86 +8,167 @@
 <style>
 :root{color-scheme:dark;--bg:#080808;--panel:#111;--line:#292929;--muted:#999;--white:#f5f5f5}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--white);font:15px/1.5 Inter,system-ui,Arial,sans-serif}
-header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px);position:sticky;top:0;background:#080808ed;backdrop-filter:blur(12px);z-index:2}
+header{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(5vw,20px);position:sticky;top:0;background:#080808ed;backdrop-filter:blur(12px);z-index:2}
 .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:-.4px}.mark{width:34px;height:34px;border:1px solid #555;border-radius:10px;display:grid;place-items:center;font-weight:900}
-a{color:inherit}.tag{font-size:11px;color:#aaa;border:1px solid #333;padding:4px 8px;border-radius:20px}
-main{width:min(940px,90vw);margin:56px auto 80px}.eyebrow{color:#aaa;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700}
+.tag{font-size:11px;color:#aaa;border:1px solid #333;padding:4px 8px;border-radius:20px}
+main{width:min(980px,92vw);margin:48px auto 76px}.eyebrow{color:#aaa;text-transform:uppercase;letter-spacing:2px;font-size:11px;font-weight:700}
 h1{font-size:clamp(34px,7vw,58px);line-height:1.03;letter-spacing:-2.5px;margin:12px 0}h1 span{color:#888}
-.lead{max-width:640px;color:#aaa;font-size:16px;margin:18px 0 32px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin:18px 0}
-h2{font-size:17px;margin:0 0 7px}.hint{color:var(--muted);font-size:13px;margin:0 0 17px}
+.lead{max-width:690px;color:#aaa;font-size:16px;margin:18px 0 30px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px;margin:17px 0}
+h2{font-size:17px;margin:0 0 7px}.hint{color:var(--muted);font-size:13px;margin:0 0 16px}
 .field{display:flex;gap:9px}.field input{min-width:0;flex:1}
-input[type=text]{background:#080808;border:1px solid #333;border-radius:10px;padding:14px;color:#fff;font:inherit;outline:none}
-input:focus{border-color:#aaa}.btn{border:1px solid #eee;background:#f3f3f3;color:#080808;border-radius:10px;padding:12px 17px;font-weight:750;font:inherit;cursor:pointer}
-.btn.secondary{background:#171717;color:#eee;border-color:#444}.btn:disabled{opacity:.45;cursor:not-allowed}
-.drop{border:1px dashed #555;border-radius:14px;padding:28px 16px;text-align:center;background:#0b0b0b}.drop strong{display:block;margin:8px 0 3px}.drop p{color:#999;font-size:13px;margin:0 0 15px}
+input[type=text]{background:#080808;border:1px solid #333;border-radius:10px;padding:13px;color:#fff;font:inherit;outline:none}
+input:focus{border-color:#aaa}.btn{border:1px solid #eee;background:#f3f3f3;color:#080808;border-radius:10px;padding:11px 15px;font-weight:750;font:inherit;cursor:pointer}
+.btn.secondary{background:#171717;color:#eee;border-color:#444}.btn:disabled{opacity:.4;cursor:not-allowed}
+.drop{border:1px dashed #555;border-radius:14px;padding:25px 16px;text-align:center;background:#0b0b0b}.drop strong{display:block;margin:8px 0 3px}.drop p{color:#999;font-size:13px;margin:0 0 15px}
 .drop input{max-width:100%;color:#aaa}.note{font-size:12px;color:#999;margin-top:13px}
-.status{display:none;border:1px solid #3c3c3c;border-radius:12px;padding:13px;margin-top:15px;color:#ddd;font-size:13px}.status.show{display:block}
+.status{display:none;border:1px solid #3c3c3c;border-radius:12px;padding:13px;margin-top:14px;color:#ddd;font-size:13px;overflow-wrap:anywhere}.status.show{display:block}
 .results{display:none}.results.show{display:block}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0}
 .stat{background:#090909;border:1px solid #292929;padding:13px;border-radius:12px}.stat b{font-size:24px;display:block}.stat span{font-size:12px;color:#999}
-.tree{max-height:360px;overflow:auto;background:#090909;border:1px solid #292929;border-radius:12px;padding:12px;font:13px/1.8 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
-.script-list{display:grid;gap:8px;margin-top:12px}.script{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;background:#090909;border:1px solid #292929;border-radius:10px;font-size:13px}
-footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--line);padding:25px}
-@media(max-width:600px){header{height:60px}.field{flex-direction:column}.field .btn{width:100%}.panel{padding:17px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}main{margin-top:38px}}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0 20px}
+.tree{max-height:420px;overflow:auto;background:#090909;border:1px solid #292929;border-radius:12px;padding:12px;font:12px/1.75 ui-monospace,monospace;white-space:pre;min-width:0}
+.script-list{display:grid;gap:8px;margin-top:12px}.script{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px;background:#090909;border:1px solid #292929;border-radius:10px;font-size:13px;min-width:0}.script span{overflow-wrap:anywhere;min-width:0}
+.pill{display:inline-block;border:1px solid #333;border-radius:30px;padding:3px 8px;color:#bbb;font-size:11px;margin:3px 4px 0 0}
+footer{text-align:center;color:#777;font-size:12px;border-top:1px solid var(--line);padding:24px}
+@media(max-width:600px){header{height:60px}.field{flex-direction:column}.field .btn{width:100%}.panel{padding:16px}.stats{gap:7px}.stat{padding:10px}.stat b{font-size:20px}main{margin-top:34px}.actions .btn{width:100%}.script{align-items:flex-start;flex-direction:column}.script .btn{width:100%}}
 </style>
 </head>
 <body>
-<header><div class="brand"><div class="mark">EU</div><span>EoUser RBX Decompiler</span></div><span class="tag">BETA · 0.1</span></header>
+<header><div class="brand"><div class="mark">EU</div><span>EoUser RBX Decompiler</span></div><span class="tag">BETA · 0.2</span></header>
 <main>
-<div class="eyebrow">Ferramenta de análise Roblox</div>
-<h1>Explore seus projetos.<br><span>Entenda cada objeto.</span></h1>
-<p class="lead">Analise arquivos de experiências Roblox que você criou ou tem autorização para examinar. Veja a hierarquia e os scripts Luau que estiverem presentes no arquivo.</p>
+<div class="eyebrow">Analisador de arquivos Roblox</div>
+<h1>Explore seus projetos.<br><span>Examine cada instância.</span></h1>
+<p class="lead">Leia arquivos de experiências Roblox que você criou ou tem autorização para analisar. O site examina a hierarquia, propriedades disponíveis e fontes Luau que estiverem salvas no arquivo.</p>
+
 <section class="panel">
 <h2>1. Link ou ID da experiência</h2>
-<p class="hint">Identifica a experiência. O ID público, sozinho, não dá acesso aos scripts ou aos arquivos internos do jogo.</p>
-<div class="field"><input id="gameInput" type="text" placeholder="Cole o link do Roblox ou o ID da experiência" aria-label="Link ou ID da experiência"><button class="btn" id="checkGame">Validar</button></div>
+<p class="hint">Serve para identificar a experiência. Um ID público não libera os arquivos internos nem os scripts privados do jogo.</p>
+<div class="field"><input id="gameInput" type="text" placeholder="Cole um link roblox.com/games/ID ou o ID" aria-label="Link ou ID da experiência"><button class="btn" id="checkGame">Validar ID</button></div>
 <div class="status" id="gameStatus" role="status"></div>
 </section>
+
 <section class="panel">
-<h2>2. Analisar arquivo do Roblox</h2>
-<p class="hint">Nesta primeira versão, o leitor aceita projetos XML do Roblox Studio (.rbxlx).</p>
-<div class="drop"><div style="font-size:27px">⇧</div><strong>Selecione seu arquivo .rbxlx</strong><p>O arquivo é analisado localmente no seu navegador.</p><input id="fileInput" type="file" accept=".rbxlx,application/xml,text/xml"></div>
-<p class="note">Arquivos binários .rbxl ainda não são suportados nesta versão. Nenhum arquivo é enviado para um servidor.</p>
+<h2>2. Abrir arquivo do Roblox</h2>
+<p class="hint">Compatível com arquivos binários .rbxl e arquivos XML .rbxlx. A análise acontece localmente no navegador.</p>
+<div class="drop"><div style="font-size:25px">⇧</div><strong>Selecione o arquivo do seu projeto</strong><p>Escolha um .rbxl ou .rbxlx salvo no seu dispositivo.</p><input id="fileInput" type="file" accept=".rbxl,.rbxlx,application/octet-stream,application/xml,text/xml"></div>
+<p class="note">O arquivo não é enviado para um servidor. Conteúdo que não esteja salvo no arquivo, inclusive fontes protegidas ou ausentes, não pode ser recuperado.</p>
 <div class="status" id="fileStatus" role="status"></div>
 </section>
+
 <section class="panel results" id="results">
 <h2>Resultado da análise</h2><p class="hint" id="fileName"></p>
-<div class="stats"><div class="stat"><b id="objectCount">0</b><span>Objetos</span></div><div class="stat"><b id="scriptCount">0</b><span>Scripts encontrados</span></div><div class="stat"><b id="sourceCount">0</b><span>Fontes disponíveis</span></div></div>
-<h2>Hierarquia (prévia)</h2><div class="tree" id="tree"></div>
-<h2 style="margin-top:18px">Scripts Luau disponíveis</h2><div class="script-list" id="scripts"></div>
+<div class="stats"><div class="stat"><b id="objectCount">0</b><span>Instâncias</span></div><div class="stat"><b id="scriptCount">0</b><span>Scripts</span></div><div class="stat"><b id="sourceCount">0</b><span>Fontes disponíveis</span></div></div>
+<div id="classStats"></div>
+<div class="actions"><button class="btn" id="downloadProject">Baixar arquivo</button><button class="btn secondary" id="downloadJson">Exportar árvore JSON</button></div>
+<p class="note" id="exportNote"></p>
+<h2>Hierarquia de objetos</h2><p class="hint">Prévia das primeiras 1.500 instâncias; a exportação JSON inclui toda a árvore analisada.</p><div class="tree" id="tree"></div>
+<h2 style="margin-top:20px">Scripts Luau encontrados</h2><p class="hint">Cada fonte só pode ser baixada quando estiver presente e legível no arquivo original.</p><div class="script-list" id="scripts"></div>
 </section>
 </main>
-<footer> EoUser · Projeto independente. Não afiliado à Roblox Corporation.</footer>
-<script>
+<footer>EoUser · Projeto independente. Não afiliado à Roblox Corporation.</footer>
+
+<script type="module">
+import { decode } from "./vendor/rbxBinaryParser.js";
 const $=id=>document.getElementById(id);
-function showStatus(el,msg){el.textContent=msg;el.classList.add('show')}
+let current={file:null,kind:null,roots:[],flat:[],json:null};
+function status(el,msg){el.textContent=msg;el.classList.add('show')}
 function parsePlaceId(value){
- const s=value.trim(); if(/^\d+$/.test(s)) return s;
+ const s=value.trim();if(/^\d+$/.test(s))return s;
  try{const u=new URL(s);if(!/(^|\.)roblox\.com$/i.test(u.hostname))return null;const m=u.pathname.match(/\/games\/(\d+)/i);return m?m[1]:null}catch{return null}
 }
+function safeName(s){return (s||'Objeto').replace(/[^a-z0-9_-]/gi,'_').slice(0,80)||'Objeto'}
+function downloadBlob(blob,name){const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+function xmlNode(item){
+ const className=item.getAttribute('class')||'Instance';
+ const props=[...item.children].find(x=>x.tagName==='Properties');
+ const node={ClassName:className,Name:'(sem nome)',Children:[],Properties:{}};
+ if(props){
+  for(const p of [...props.children]){
+   const name=p.getAttribute('name');if(!name)continue;
+   const val=p.textContent??'';
+   node.Properties[name]={type:p.tagName,value:val,xml:new XMLSerializer().serializeToString(p)};
+   if(name==='Name')node.Name=val;
+   if(name==='Source')node.Source=val;
+  }
+ }
+ for(const child of [...item.children])if(child.tagName==='Item')node.Children.push(xmlNode(child));
+ return node;
+}
+function collect(roots){
+ const flat=[],scripts=[],classCounts={};
+ const stack=roots.slice().reverse().map(n=>({n,depth:0,path:n.Name||n.ClassName||'Instance'}));
+ while(stack.length){
+  const {n,depth,path}=stack.pop();flat.push({n,depth,path});
+  const cls=n.ClassName||'Instance';classCounts[cls]=(classCounts[cls]||0)+1;
+  if(['Script','LocalScript','ModuleScript'].includes(cls)){
+   const src=typeof n.Source==='string'?n.Source:(typeof n.Properties?.Source?.value==='string'?n.Properties.Source.value:'');
+   scripts.push({name:n.Name||cls,cls,source:src,path});
+  }
+  const children=Array.isArray(n.Children)?n.Children:[];
+  for(let i=children.length-1;i>=0;i--){
+   const c=children[i];stack.push({n:c,depth:depth+1,path:path+'/'+(c.Name||c.ClassName||'Instance')});
+  }
+ }
+ return {flat,scripts,classCounts};
+}
+function jsonSafe(value,seen=new WeakSet()){
+ if(typeof value==='bigint')return value.toString();
+ if(value===null||typeof value!=='object')return value;
+ if(seen.has(value))return '[referência circular]';
+ seen.add(value);
+ if(Array.isArray(value))return value.map(v=>jsonSafe(v,seen));
+ const out={};for(const [k,v] of Object.entries(value))out[k]=jsonSafe(v,seen);return out;
+}
 $('checkGame').addEventListener('click',()=>{
- const id=parsePlaceId($('gameInput').value), box=$('gameStatus');
- if(!id){showStatus(box,'Não consegui identificar um ID. Use um número ou um link roblox.com/games/ID.');return}
- showStatus(box,'ID identificado: '+id+'. O site não consegue obter scripts ou copiar um jogo publicado apenas pelo ID. Para análise, envie um arquivo do seu próprio projeto ou um projeto autorizado.');
+ const id=parsePlaceId($('gameInput').value),box=$('gameStatus');
+ if(!id){status(box,'Não consegui identificar um ID. Use um número ou um link roblox.com/games/ID.');return}
+ status(box,'Place ID identificado: '+id+'. O site não baixa o projeto por esse número. Abra um arquivo exportado do seu próprio projeto ou um arquivo que você tenha autorização para analisar.');
 });
 $('fileInput').addEventListener('change',async e=>{
- const file=e.target.files[0];if(!file)return;const status=$('fileStatus');
- if(!file.name.toLowerCase().endsWith('.rbxlx')){showStatus(status,'Formato não suportado nesta versão. Selecione um arquivo .rbxlx.');return}
+ const file=e.target.files?.[0];if(!file)return;
+ const box=$('fileStatus');box.classList.remove('show');$('results').classList.remove('show');
  try{
-  const raw=await file.text(),doc=new DOMParser().parseFromString(raw,'application/xml');
-  if(doc.querySelector('parsererror')||!doc.documentElement||doc.documentElement.tagName.toLowerCase()!=='roblox')throw Error('XML Roblox inválido ou não reconhecido.');
-  const items=[...doc.getElementsByTagName('Item')],scripts=[];
-  const getName=item=>{const p=[...item.children].find(x=>x.tagName==='Properties');if(!p)return '(sem nome)';const n=[...p.children].find(x=>x.getAttribute('name')==='Name');return n?.textContent||'(sem nome)'};
-  const getSource=item=>{const p=[...item.children].find(x=>x.tagName==='Properties');if(!p)return '';const s=[...p.children].find(x=>x.getAttribute('name')==='Source');return s?.textContent||''};
-  const lines=[];
-  function walk(parent,depth){[...parent.children].filter(x=>x.tagName==='Item').forEach(item=>{const cls=item.getAttribute('class')||'Instance',name=getName(item);lines.push('  '.repeat(depth)+'├─ '+name+' ['+cls+']');if(['Script','LocalScript','ModuleScript'].includes(cls)){scripts.push({name,cls,source:getSource(item)});}walk(item,depth+1)})}
-  const root=doc.documentElement;walk(root,0);
-  $('fileName').textContent=file.name;$('objectCount').textContent=items.length;$('scriptCount').textContent=scripts.length;$('sourceCount').textContent=scripts.filter(s=>s.source.trim()).length;
-  $('tree').textContent=lines.slice(0,500).join('\n')+(lines.length>500?'\n… prévia limitada a 500 objetos':'')||'Nenhum objeto Item encontrado.';
+  const lower=file.name.toLowerCase();let roots=[],kind;
+  if(lower.endsWith('.rbxl')){
+   kind='binary';const buffer=await file.arrayBuffer();roots=decode(buffer);
+  }else if(lower.endsWith('.rbxlx')){
+   kind='xml';const raw=await file.text(),doc=new DOMParser().parseFromString(raw,'application/xml');
+   if(doc.querySelector('parsererror')||doc.documentElement?.tagName.toLowerCase()!=='roblox')throw new Error('XML Roblox inválido ou não reconhecido.');
+   roots=[...doc.documentElement.children].filter(x=>x.tagName==='Item').map(xmlNode);
+  }else throw new Error('Formato não suportado. Selecione .rbxl ou .rbxlx.');
+  if(!Array.isArray(roots)||roots.length===0)throw new Error('O leitor não encontrou instâncias raiz. O arquivo pode estar vazio ou usar uma variante não suportada.');
+  const data=collect(roots);
+  current={file,kind,roots,flat:data.flat,scripts:data.scripts,json:null};
+  $('fileName').textContent=file.name;
+  $('objectCount').textContent=data.flat.length.toLocaleString('pt-BR');
+  $('scriptCount').textContent=data.scripts.length.toLocaleString('pt-BR');
+  $('sourceCount').textContent=data.scripts.filter(s=>s.source.trim()).length.toLocaleString('pt-BR');
+  const classStats=$('classStats');classStats.replaceChildren();
+  const selected=Object.entries(data.classCounts).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  for(const [cls,count] of selected){const tag=document.createElement('span');tag.className='pill';tag.textContent=cls+': '+count.toLocaleString('pt-BR');classStats.append(tag)}
+  $('tree').textContent=data.flat.slice(0,1500).map(({n,depth})=>'  '.repeat(Math.min(depth,50))+'├─ '+(n.Name||'(sem nome)')+' ['+(n.ClassName||'Instance')+']').join('\n')+(data.flat.length>1500?'\n… use Exportar árvore JSON para obter a estrutura completa.':'');
   const list=$('scripts');list.replaceChildren();
-  scripts.forEach((s,i)=>{const row=document.createElement('div');row.className='script';const label=document.createElement('span');label.textContent=s.cls+' · '+s.name;const btn=document.createElement('button');btn.className='btn secondary';btn.textContent=s.source.trim()?'Baixar .lua':'Sem Source';btn.disabled=!s.source.trim();btn.addEventListener('click',()=>{const blob=new Blob([s.source],{type:'text/plain;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(s.name||'script-'+i).replace(/[^a-z0-9_-]/gi,'_')+'.lua';a.click();URL.revokeObjectURL(url)});row.append(label,btn);list.append(row)});
-  $('results').classList.add('show');showStatus(status,'Análise concluída localmente. Foram lidos os dados presentes no arquivo; conteúdo ausente ou protegido não pode ser recuperado.');
- }catch(err){showStatus(status,'Não foi possível analisar o arquivo: '+err.message)}
+  if(!data.scripts.length){const msg=document.createElement('p');msg.className='hint';msg.textContent='Nenhuma instância Script, LocalScript ou ModuleScript foi encontrada.';list.append(msg)}
+  data.scripts.forEach((s,i)=>{
+   const row=document.createElement('div');row.className='script';
+   const label=document.createElement('span');label.textContent=s.cls+' · '+s.path;
+   const btn=document.createElement('button');btn.className='btn secondary';btn.textContent=s.source.trim()?'Baixar .lua':'Source indisponível';btn.disabled=!s.source.trim();
+   btn.addEventListener('click',()=>downloadBlob(new Blob([s.source],{type:'text/plain;charset=utf-8'}),safeName(s.name)+'-'+(i+1)+'.lua'));
+   row.append(label,btn);list.append(row);
+  });
+  $('downloadProject').textContent=kind==='binary'?'Baixar original como NomeDoJogo.rbxl':'Baixar original como NomeDoJogo.rbxlx';
+  $('exportNote').textContent=kind==='binary'
+   ?'O arquivo .rbxl será preservado byte a byte e baixado com o nome solicitado. Esta ação não altera nem reconstrói o projeto.'
+   :'Este é um arquivo XML. Ele será mantido como .rbxlx para não criar um .rbxl inválido. A conversão binária ainda não está implementada.';
+  $('downloadProject').onclick=()=>downloadBlob(file,kind==='binary'?'NomeDoJogo.rbxl':'NomeDoJogo.rbxlx');
+  $('downloadJson').onclick=()=>{
+   const tree=current.roots.map(n=>jsonSafe(n));
+   downloadBlob(new Blob([JSON.stringify({format:'EoUserRBXDecompiler-Tree-v1',sourceFormat:kind,sourceFile:file.name,instances:tree},null,2)],{type:'application/json;charset=utf-8'}),'NomeDoJogo-estrutura.json');
+  };
+  $('results').classList.add('show');
+  status(box,'Análise concluída. '+data.flat.length.toLocaleString('pt-BR')+' instâncias examinadas localmente; fontes ausentes ou protegidas não são recriadas.');
+ }catch(err){status(box,'Falha ao analisar o arquivo: '+(err?.message||String(err))+' Se for um arquivo Roblox recente, o formato pode não ser compatível com esta versão do leitor.')}
 });
 </script>
-</body></html>
+</body>
+</html>
